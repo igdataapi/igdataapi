@@ -1,7 +1,7 @@
 {
   "name": "igdataapi",
   "displayName": "igdataapi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read public Instagram data as a logged-out visitor sees it: profiles, the newest posts of an account, posts and reels, and the comments of a post (beta). No Instagram login, so no posts of private accounts, no stories and no follower lists. Read-only.",
   "author": {
     "name": "igdataapi.com",

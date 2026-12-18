@@ -1,6 +1,6 @@
 {
   "name": "igdataapi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TypeScript client for igdataapi.com, a read-only API for public Instagram data: profiles, the posts of an account, posts and reels, and comments (beta). Not affiliated with or endorsed by Instagram or Meta.",
   "license": "MIT",
   "type": "module",

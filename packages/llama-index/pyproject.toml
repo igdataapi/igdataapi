@@ -1,6 +1,6 @@
 [project]
 name = "llama-index-tools-igdataapi"
-version = "0.1.0"
+version = "0.1.1"
 description = "LlamaIndex tool spec for igdataapi.com, an API for public Instagram data: read-only profiles, the newest posts of an account, posts and reels, and post comments (beta), as a logged-out visitor sees them."
 readme = "README.md"
 license = "MIT"
@@ -44,3 +44,7 @@ import_path = "llama_index.tools.igdataapi"
 
 [tool.llamahub.class_authors]
 IgdataapiToolSpec = "igdataapi"
+
+# The build copy has no .gitignore, so uv.lock went into the 0.1.0 sdist (docs/15).
+[tool.hatch.build.targets.sdist]
+exclude = ["uv.lock"]

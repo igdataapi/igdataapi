@@ -1,6 +1,6 @@
 [project]
 name = "langchain-igdataapi"
-version = "0.1.0"
+version = "0.1.1"
 description = "LangChain tools for igdataapi.com, an API for public Instagram data: read-only profiles, the newest posts of an account, posts and reels, and post comments (beta), as a logged-out visitor sees them."
 readme = "README.md"
 license = "MIT"
@@ -42,3 +42,7 @@ packages = ["src/langchain_igdataapi"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+
+# The build copy has no .gitignore, so uv.lock went into the 0.1.0 sdist (docs/15).
+[tool.hatch.build.targets.sdist]
+exclude = ["uv.lock"]

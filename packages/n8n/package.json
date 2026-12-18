@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-igdataapi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n node for igdataapi.com, an API for public Instagram data: read-only profiles, the newest posts of an account, posts and reels, and post comments (beta), as a logged-out visitor sees them",
   "keywords": [
     "n8n-community-node-package",
