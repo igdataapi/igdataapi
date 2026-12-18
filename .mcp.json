@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "igdataapi": {
+      "url": "https://api.igdataapi.com/mcp"
+    }
+  }
+}
