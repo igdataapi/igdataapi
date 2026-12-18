@@ -106,8 +106,8 @@ the model can see what a plan costs before it runs it.
 | n8n | community node `n8n-nodes-igdataapi` | [packages/n8n](packages/n8n) |
 | Claude Code | `claude plugin install igdataapi@igdataapi` | [plugins/igdataapi](plugins/igdataapi) |
 
-The SDKs and the framework packages are not on npm and PyPI yet (December 2026). Until then, use the
-MCP server or the REST API.
+The SDKs are on npm and PyPI (`igdataapi` 0.1.0 on both). The framework packages are not published
+yet (December 2026): until then, use the MCP server, the REST API or an SDK.
 
 ## Pricing
 
