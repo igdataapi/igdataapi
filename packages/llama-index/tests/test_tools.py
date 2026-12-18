@@ -45,7 +45,7 @@ def test_the_tools_are_the_mcp_tools_with_the_same_names():
 def test_every_tool_describes_what_it_costs():
     for tool in spec().to_tool_list():
         text = (tool.metadata.description or "").lower()
-        assert "20 credits" in text or "free" in text, tool.metadata.name
+        assert "8 credits" in text or "free" in text, tool.metadata.name
 
 
 def test_the_comments_tool_says_it_is_beta():
@@ -56,9 +56,9 @@ def test_the_comments_tool_says_it_is_beta():
 @respx.mock
 def test_get_user_puts_an_at_sign_in_the_path_and_lower_cases_the_name():
     route = respx.get(f"{BASE}/v1/users/@natgeo").mock(
-        return_value=httpx.Response(200, json={"data": {"username": "natgeo"}, "credits_charged": 20})
+        return_value=httpx.Response(200, json={"data": {"username": "natgeo"}, "credits_charged": 8})
     )
-    assert spec().get_user(" @NatGeo ")["credits_charged"] == 20
+    assert spec().get_user(" @NatGeo ")["credits_charged"] == 8
     assert dict(route.calls.last.request.url.params) == {}
     assert route.calls.last.request.headers["x-api-key"] == "ig_live_test"
     spec().get_user("natgeo", fresh=True)
@@ -110,7 +110,7 @@ def test_a_bad_username_or_shortcode_comes_back_as_data_and_never_becomes_a_requ
 @respx.mock
 def test_get_post_takes_a_shortcode_or_the_address_of_a_post(value):
     route = respx.get(f"{BASE}/v1/posts/{CODE}").mock(
-        return_value=httpx.Response(200, json={"data": {"shortcode": CODE}, "credits_charged": 20})
+        return_value=httpx.Response(200, json={"data": {"shortcode": CODE}, "credits_charged": 8})
     )
     assert spec().get_post(value)["data"]["shortcode"] == CODE
     assert route.called

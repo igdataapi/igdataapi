@@ -206,7 +206,7 @@ export type Meta = {
      */
     items: number;
     /**
-     * 20 for a read of Instagram, 10 from cache, 40 with `fresh=true` over a cached copy, 0 for an empty page.
+     * 8 for a read of Instagram, 4 from cache, 16 with `fresh=true` over a cached copy, 0 for an empty page.
      */
     credits_charged: number;
     balance_remaining: number;
@@ -263,7 +263,7 @@ export type BatchMeta = {
      */
     items: number;
     /**
-     * 20 for each profile, post or account page found (10 from cache, 40 with `fresh=true` over a cached copy); an account with no posts is free.
+     * 8 for each profile, post or account page found (4 from cache, 16 with `fresh=true` over a cached copy); an account with no posts is free.
      */
     credits_charged: number;
     balance_remaining: number;
@@ -403,7 +403,7 @@ export type Shortcode = string;
 export type Cursor = string;
 
 /**
- * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+ * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
  * marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
  * `fresh`.
  *
@@ -562,7 +562,7 @@ export type GetUsersData = {
     path?: never;
     query?: {
         /**
-         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
          * marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
          * `fresh`.
          *
@@ -617,7 +617,7 @@ export type GetUsersPostsData = {
     path?: never;
     query?: {
         /**
-         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
          * marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
          * `fresh`.
          *
@@ -677,7 +677,7 @@ export type GetUserData = {
     };
     query?: {
         /**
-         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
          * marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
          * `fresh`.
          *
@@ -747,7 +747,7 @@ export type GetUserPostsData = {
          */
         cursor?: string;
         /**
-         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
          * marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
          * `fresh`.
          *
@@ -809,7 +809,7 @@ export type GetPostsData = {
     path?: never;
     query?: {
         /**
-         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
          * marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
          * `fresh`.
          *
@@ -870,7 +870,7 @@ export type GetPostData = {
     };
     query?: {
         /**
-         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
          * marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
          * `fresh`.
          *
@@ -935,7 +935,7 @@ export type GetPostCommentsData = {
     };
     query?: {
         /**
-         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+         * Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
          * marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
          * `fresh`.
          *

@@ -106,7 +106,7 @@ class IgdataapiToolSpec(BaseToolSpec):
     Read-only. No posting, no likes, no direct messages, no private data, no
     Instagram login: only what a logged-out visitor of instagram.com sees.
     Fields that a logged-out visitor does not see are null and named in the
-    ``unavailable`` array of the object. Each call to Instagram costs 20
+    ``unavailable`` array of the object. Each call to Instagram costs 8
     credits, whatever the number of items it gives.
 
     Args:
@@ -132,7 +132,7 @@ class IgdataapiToolSpec(BaseToolSpec):
 
     @_repairable
     def get_user(self, username: str, fresh: Optional[bool] = None) -> dict:
-        """Read the public profile of one Instagram account. Costs 20 credits.
+        """Read the public profile of one Instagram account. Costs 8 credits.
 
         Gives the full name, bio, link, the counts of followers, following and
         posts, whether the account is private, verified or a business, its
@@ -154,7 +154,7 @@ class IgdataapiToolSpec(BaseToolSpec):
     def get_users(self, usernames: List[str], fresh: Optional[bool] = None) -> dict:
         """Read up to 100 Instagram profiles in ONE call, by username.
 
-        Costs the same as single reads (20 credits per profile found) but takes
+        Costs the same as single reads (8 credits per profile found) but takes
         one round trip. Usernames that do not exist are listed in errors with a
         reason and cost nothing.
 
@@ -168,7 +168,7 @@ class IgdataapiToolSpec(BaseToolSpec):
 
     @_repairable
     def get_user_posts(self, username: str, cursor: Optional[str] = None, fresh: Optional[bool] = None) -> dict:
-        """Read the newest posts of one Instagram account. Costs 20 credits per page.
+        """Read the newest posts of one Instagram account. Costs 8 credits per page.
 
         Gives 12 posts a page, newest first, with caption, hashtags, mentions,
         owner and one cover image. Pass next_cursor back as cursor for the next
@@ -190,7 +190,7 @@ class IgdataapiToolSpec(BaseToolSpec):
         """Read the newest posts of up to 20 Instagram accounts in ONE call.
 
         One entry per account, in input order, each with username, posts and
-        next_cursor when there is one. Costs 20 credits per account with posts;
+        next_cursor when there is one. Costs 8 credits per account with posts;
         an account with no posts, a private one or one that does not exist costs
         nothing (the last two are listed in errors with a reason).
 
@@ -207,7 +207,7 @@ class IgdataapiToolSpec(BaseToolSpec):
 
     @_repairable
     def get_post(self, shortcode: str, fresh: Optional[bool] = None) -> dict:
-        """Read one Instagram post or reel. Costs 20 credits.
+        """Read one Instagram post or reel. Costs 8 credits.
 
         Gives the type (image, video, carousel), caption, hashtags, mentions,
         time, counts of likes, comments and video views, owner, location, tagged
@@ -227,7 +227,7 @@ class IgdataapiToolSpec(BaseToolSpec):
     def get_posts(self, shortcodes: List[str], fresh: Optional[bool] = None) -> dict:
         """Read up to 100 Instagram posts or reels in ONE call.
 
-        Costs the same as single reads (20 credits per post found) but takes one
+        Costs the same as single reads (8 credits per post found) but takes one
         round trip. Missing, private or hidden posts are listed in errors with a
         reason and cost nothing.
 
@@ -241,7 +241,7 @@ class IgdataapiToolSpec(BaseToolSpec):
 
     @_repairable
     def get_post_comments(self, shortcode: str, fresh: Optional[bool] = None) -> dict:
-        """BETA. Read the comments of one Instagram post. Costs 20 credits per call.
+        """BETA. Read the comments of one Instagram post. Costs 8 credits per call.
 
         Gives the 9-12 newest comments that the logged-out page of the post
         holds, with text, time, likes and owner. No cursor and no replies. A post with no comments on
@@ -259,6 +259,6 @@ class IgdataapiToolSpec(BaseToolSpec):
         """Read the credits left on this igdataapi key and its rate limit. Free.
 
         Call it before a large read to check the budget covers the plan: each
-        call to Instagram costs 20 credits.
+        call to Instagram costs 8 credits.
         """
         return self.client.get("/v1/me")

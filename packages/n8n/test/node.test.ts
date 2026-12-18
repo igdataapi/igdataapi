@@ -130,7 +130,7 @@ describe('the operation table', () => {
 
 	it('says what every operation costs, so the cost shows while building a flow', () => {
 		for (const spec of Object.values(OPERATIONS).flat()) {
-			expect(spec.credits.toLowerCase()).toMatch(/20 credits|free/);
+			expect(spec.credits.toLowerCase()).toMatch(/8 credits|free/);
 		}
 	});
 
@@ -164,7 +164,7 @@ describe('reading one object', () => {
 	it('unwraps data and returns a single item, with the @ in the path', async () => {
 		const { ctx, requests } = context(
 			{ resource: 'user', operation: 'getUser', username: '@NatGeo' },
-			[{ data: { username: 'natgeo', followers: 12 }, credits_charged: 20 }],
+			[{ data: { username: 'natgeo', followers: 12 }, credits_charged: 8 }],
 		);
 		const out = await run(ctx);
 		expect(requests[0].url).toBe('/v1/users/@natgeo');
@@ -188,7 +188,7 @@ describe('reading one object', () => {
 
 	it('reads a post by shortcode or by address', async () => {
 		const byCode = context({ resource: 'post', operation: 'getPost', shortcode: ` ${CODE} ` }, [
-			{ data: { shortcode: CODE, likes: 10 }, credits_charged: 20 },
+			{ data: { shortcode: CODE, likes: 10 }, credits_charged: 8 },
 		]);
 		const out = await run(byCode.ctx);
 		expect(byCode.requests[0].url).toBe(`/v1/posts/${CODE}`);
@@ -217,10 +217,10 @@ describe('reading one object', () => {
 	it('adds _meta only when asked', async () => {
 		const { ctx } = context(
 			{ resource: 'user', operation: 'getUser', username: 'natgeo', options: { includeMetadata: true } },
-			[{ data: { username: 'natgeo' }, credits_charged: 20, balance_remaining: 980, cache: 'miss' }],
+			[{ data: { username: 'natgeo' }, credits_charged: 8, balance_remaining: 992, cache: 'miss' }],
 		);
 		const out = await run(ctx);
-		expect((out[0].json as Body)._meta).toMatchObject({ credits_charged: 20, balance_remaining: 980 });
+		expect((out[0].json as Body)._meta).toMatchObject({ credits_charged: 8, balance_remaining: 992 });
 	});
 
 	it('reads the balance with no query at all', async () => {

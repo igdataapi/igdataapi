@@ -98,7 +98,7 @@ def sync_detailed(
 ) -> Response[CommentPage | Error]:
     """Comments of a post (beta)
 
-     Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 20 credits,
+     Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 8 credits,
     free
     when the post has no comments. This endpoint is not on the status page while it is beta.
 
@@ -134,7 +134,7 @@ def sync(
 ) -> CommentPage | Error | None:
     """Comments of a post (beta)
 
-     Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 20 credits,
+     Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 8 credits,
     free
     when the post has no comments. This endpoint is not on the status page while it is beta.
 
@@ -165,7 +165,7 @@ async def asyncio_detailed(
 ) -> Response[CommentPage | Error]:
     """Comments of a post (beta)
 
-     Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 20 credits,
+     Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 8 credits,
     free
     when the post has no comments. This endpoint is not on the status page while it is beta.
 
@@ -199,7 +199,7 @@ async def asyncio(
 ) -> CommentPage | Error | None:
     """Comments of a post (beta)
 
-     Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 20 credits,
+     Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 8 credits,
     free
     when the post has no comments. This endpoint is not on the status page while it is beta.
 

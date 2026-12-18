@@ -101,7 +101,7 @@ def sync_detailed(
 
      The first page (up to 12 posts, newest first) of up to 20 accounts in one call, by username, with
     the
-    fields of a post in a list of posts. 20 credits per account page; an account with no posts is an
+    fields of a post in a list of posts. 8 credits per account page; an account with no posts is an
     entry
     with an empty `posts` list and costs nothing. A private account, or one that could not be read, is
     in
@@ -145,7 +145,7 @@ def sync(
 
      The first page (up to 12 posts, newest first) of up to 20 accounts in one call, by username, with
     the
-    fields of a post in a list of posts. 20 credits per account page; an account with no posts is an
+    fields of a post in a list of posts. 8 credits per account page; an account with no posts is an
     entry
     with an empty `posts` list and costs nothing. A private account, or one that could not be read, is
     in
@@ -184,7 +184,7 @@ async def asyncio_detailed(
 
      The first page (up to 12 posts, newest first) of up to 20 accounts in one call, by username, with
     the
-    fields of a post in a list of posts. 20 credits per account page; an account with no posts is an
+    fields of a post in a list of posts. 8 credits per account page; an account with no posts is an
     entry
     with an empty `posts` list and costs nothing. A private account, or one that could not be read, is
     in
@@ -226,7 +226,7 @@ async def asyncio(
 
      The first page (up to 12 posts, newest first) of up to 20 accounts in one call, by username, with
     the
-    fields of a post in a list of posts. 20 credits per account page; an account with no posts is an
+    fields of a post in a list of posts. 8 credits per account page; an account with no posts is an
     entry
     with an empty `posts` list and costs nothing. A private account, or one that could not be read, is
     in

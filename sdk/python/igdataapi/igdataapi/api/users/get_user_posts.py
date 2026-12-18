@@ -102,7 +102,7 @@ def sync_detailed(
 ) -> Response[Error | PostPage]:
     """Posts of an account
 
-     The posts of an account, newest first: up to 12 a page. 20 credits per page, free when the page is
+     The posts of an account, newest first: up to 12 a page. 8 credits per page, free when the page is
     empty. Send `next_cursor` back as `cursor` for the next page. The posts have the fields of a post in
     a
     list of posts (see `Post`): read a post by its shortcode for its time, likes, comments count,
@@ -144,7 +144,7 @@ def sync(
 ) -> Error | PostPage | None:
     """Posts of an account
 
-     The posts of an account, newest first: up to 12 a page. 20 credits per page, free when the page is
+     The posts of an account, newest first: up to 12 a page. 8 credits per page, free when the page is
     empty. Send `next_cursor` back as `cursor` for the next page. The posts have the fields of a post in
     a
     list of posts (see `Post`): read a post by its shortcode for its time, likes, comments count,
@@ -181,7 +181,7 @@ async def asyncio_detailed(
 ) -> Response[Error | PostPage]:
     """Posts of an account
 
-     The posts of an account, newest first: up to 12 a page. 20 credits per page, free when the page is
+     The posts of an account, newest first: up to 12 a page. 8 credits per page, free when the page is
     empty. Send `next_cursor` back as `cursor` for the next page. The posts have the fields of a post in
     a
     list of posts (see `Post`): read a post by its shortcode for its time, likes, comments count,
@@ -221,7 +221,7 @@ async def asyncio(
 ) -> Error | PostPage | None:
     """Posts of an account
 
-     The posts of an account, newest first: up to 12 a page. 20 credits per page, free when the page is
+     The posts of an account, newest first: up to 12 a page. 8 credits per page, free when the page is
     empty. Send `next_cursor` back as `cursor` for the next page. The posts have the fields of a post in
     a
     list of posts (see `Post`): read a post by its shortcode for its time, likes, comments count,

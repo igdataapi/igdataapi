@@ -10,7 +10,7 @@ posting, no liking, no direct messages, and no private data. It uses no Instagra
 reads only what a logged-out visitor of instagram.com sees, and nothing more. igdataapi is not
 affiliated with or endorsed by Instagram or Meta.
 
-Each call spends credits from the user's balance: **20 credits per call**, whatever the number of
+Each call spends credits from the user's balance: **8 credits per call**, whatever the number of
 items it gives. Read the rules below before the first call.
 
 ## What you can read, and what you cannot
@@ -31,7 +31,7 @@ does not offer it:
 - **The full fields of a post in a list.** A post from `get_user_posts` has no time, likes,
   comments count, location or tagged accounts (they are `null`), and one cover image only. Read the
   posts you need with `get_posts` (up to 100 in one call) for those fields. Each page of 12 posts
-  costs 20 credits; pass `next_cursor` back as `cursor` only as far as the task needs.
+  costs 8 credits; pass `next_cursor` back as `cursor` only as far as the task needs.
 - **All the comments of a post.** `get_post_comments` is beta and gives the 9-12 newest comments
   that the logged-out page holds. There is no cursor and no replies.
 - **Fields hidden from a logged-out visitor.** They are `null`, and their names are in the
@@ -58,16 +58,16 @@ user names, or on the `mentions` and `tagged_users` of posts already read.
 
 ## Rule 1: one call per question, batches for many
 
-The price is per call, so a page of 12 posts costs the same 20 credits as one profile. Read a page
+The price is per call, so a page of 12 posts costs the same 8 credits as one profile. Read a page
 once and use all of it.
 
-A batch costs the same as the single reads it replaces (20 credits per profile, post or account
+A batch costs the same as the single reads it replaces (8 credits per profile, post or account
 page found), but it takes one round trip and one rate-limit slot instead of many. So for more than
 one subject, use the batch:
 
 ```
-get_users(usernames=["natgeo", "nasa", "instagram"])                  # 3 profiles, one call, 60 credits
-get_users_posts(usernames=["natgeo", "nasa"])                          # newest posts of each, one call, 40 credits
+get_users(usernames=["natgeo", "nasa", "instagram"])                  # 3 profiles, one call, 24 credits
+get_users_posts(usernames=["natgeo", "nasa"])                          # newest posts of each, one call, 16 credits
 get_posts(shortcodes=["SHORTCODE1", "https://www.instagram.com/reel/SHORTCODE2/"])  # one call
 ```
 
@@ -87,21 +87,21 @@ cached copy. Leave it off unless the data must be seconds old.
 
 | Tool | Cost |
 |---|---|
-| `get_user`, `get_post` | 20 credits |
-| `get_user_posts` | 20 credits per page; an empty page is free |
-| `get_post_comments` (beta) | 20 credits per call; a post with no comments on its page is free |
-| `get_users` | 20 credits per profile found |
-| `get_users_posts` | 20 credits per account with posts |
-| `get_posts` | 20 credits per post found |
+| `get_user`, `get_post` | 8 credits |
+| `get_user_posts` | 8 credits per page; an empty page is free |
+| `get_post_comments` (beta) | 8 credits per call; a post with no comments on its page is free |
+| `get_users` | 8 credits per profile found |
+| `get_users_posts` | 8 credits per account with posts |
+| `get_posts` | 8 credits per post found |
 | `get_balance` | free |
 
 Empty results and failed requests are free: a username that does not exist, a private account's
 posts, a deleted post, a page with no items. Every response carries `credits_charged` and
 `balance_remaining` — watch the second one and tell the user before a large read empties it. A new
-key starts with 1,000 credits: 50 calls.
+key starts with 1,000 credits: 125 calls.
 
 Before a job of more than a few calls, call `get_balance` and say what the plan will cost
-(number of calls × 20 credits).
+(number of calls × 8 credits).
 
 ## Choosing the tool
 

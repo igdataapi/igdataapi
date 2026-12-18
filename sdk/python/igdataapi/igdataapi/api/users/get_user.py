@@ -100,7 +100,7 @@ def sync_detailed(
 ) -> Response[Error | UserResponse]:
     """Profile by username
 
-     20 credits. A private account comes back with `is_private: true`. The account whose username is
+     8 credits. A private account comes back with `is_private: true`. The account whose username is
     `batch`
     is at `/v1/users/@batch`.
 
@@ -136,7 +136,7 @@ def sync(
 ) -> Error | UserResponse | None:
     """Profile by username
 
-     20 credits. A private account comes back with `is_private: true`. The account whose username is
+     8 credits. A private account comes back with `is_private: true`. The account whose username is
     `batch`
     is at `/v1/users/@batch`.
 
@@ -167,7 +167,7 @@ async def asyncio_detailed(
 ) -> Response[Error | UserResponse]:
     """Profile by username
 
-     20 credits. A private account comes back with `is_private: true`. The account whose username is
+     8 credits. A private account comes back with `is_private: true`. The account whose username is
     `batch`
     is at `/v1/users/@batch`.
 
@@ -201,7 +201,7 @@ async def asyncio(
 ) -> Error | UserResponse | None:
     """Profile by username
 
-     20 credits. A private account comes back with `is_private: true`. The account whose username is
+     8 credits. A private account comes back with `is_private: true`. The account whose username is
     `batch`
     is at `/v1/users/@batch`.
 

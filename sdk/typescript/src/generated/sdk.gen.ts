@@ -60,7 +60,7 @@ export const createCheckout = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Profiles by username, batch
  *
- * Up to 100 profiles in one call, by username. 20 credits per profile found; accounts that do not exist
+ * Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not exist
  * or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates are
  * folded, with no regard to case and to a leading `@`. Results in input order.
  * Also `GET /v1/users/batch?usernames=natgeo,nasa`.
@@ -81,7 +81,7 @@ export const getUsers = <ThrowOnError extends boolean = false>(options: Options<
  * Newest posts of many accounts, batch
  *
  * The first page (up to 12 posts, newest first) of up to 20 accounts in one call, by username, with the
- * fields of a post in a list of posts. 20 credits per account page; an account with no posts is an entry
+ * fields of a post in a list of posts. 8 credits per account page; an account with no posts is an entry
  * with an empty `posts` list and costs nothing. A private account, or one that could not be read, is in
  * `errors` and costs nothing. Duplicates are folded. Results in input order.
  * The `next_cursor` of an entry continues that list on `/v1/users/{username}/posts`.
@@ -102,7 +102,7 @@ export const getUsersPosts = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Profile by username
  *
- * 20 credits. A private account comes back with `is_private: true`. The account whose username is `batch`
+ * 8 credits. A private account comes back with `is_private: true`. The account whose username is `batch`
  * is at `/v1/users/@batch`.
  *
  */
@@ -115,7 +115,7 @@ export const getUser = <ThrowOnError extends boolean = false>(options: Options<G
 /**
  * Posts of an account
  *
- * The posts of an account, newest first: up to 12 a page. 20 credits per page, free when the page is
+ * The posts of an account, newest first: up to 12 a page. 8 credits per page, free when the page is
  * empty. Send `next_cursor` back as `cursor` for the next page. The posts have the fields of a post in a
  * list of posts (see `Post`): read a post by its shortcode for its time, likes, comments count, location
  * and tagged accounts. A private account is a `404` with reason `private`, free.
@@ -131,7 +131,7 @@ export const getUserPosts = <ThrowOnError extends boolean = false>(options: Opti
  * Posts by shortcode or address, batch
  *
  * Up to 100 posts or reels in one call, by shortcode or address, with the fields of a single post.
- * 20 credits per post found; posts that do not exist or that Instagram does not show are listed in
+ * 8 credits per post found; posts that do not exist or that Instagram does not show are listed in
  * `errors` with a reason and cost nothing. Duplicates are folded (an address and its shortcode are one
  * input). Results in input order.
  * Also `GET /v1/posts/batch?shortcodes=DBx1a2B3c4D,DCy5e6F7g8H`.
@@ -151,7 +151,7 @@ export const getPosts = <ThrowOnError extends boolean = false>(options: Options<
 /**
  * Post or reel by shortcode or address
  *
- * 20 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
+ * 8 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
  * `product_type: clips`. A post whose shortcode is `batch` is readable by its address, or through
  * `/v1/posts/batch`.
  *
@@ -165,7 +165,7 @@ export const getPost = <ThrowOnError extends boolean = false>(options: Options<G
 /**
  * Comments of a post (beta)
  *
- * Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 20 credits, free
+ * Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 8 credits, free
  * when the post has no comments. This endpoint is not on the status page while it is beta.
  *
  */

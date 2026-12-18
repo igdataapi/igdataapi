@@ -120,7 +120,7 @@ export class Igdataapi implements INodeType {
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to follow next_cursor while Instagram gives one. Every page costs 20 credits; today there is usually only one page.',
+					'Whether to follow next_cursor while Instagram gives one. Every page costs 8 credits; today there is usually only one page.',
 				displayOptions: { show: { operation: paged } },
 			},
 			{

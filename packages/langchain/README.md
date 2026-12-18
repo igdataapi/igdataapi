@@ -51,22 +51,22 @@ tools of other toolkits.
 
 | Tool | Reads | Credits |
 |---|---|---|
-| `instagram_get_user` | One profile, by username | 20 |
-| `instagram_get_users` | Up to 100 profiles in one call | 20 per profile found |
-| `instagram_get_user_posts` | The posts of an account, newest first, 12 a page, with `next_cursor` | 20 per page |
-| `instagram_get_users_posts` | The newest posts of up to 20 accounts in one call; one entry per account | 20 per account with posts |
-| `instagram_get_post` | One post or reel, by shortcode or address | 20 |
-| `instagram_get_posts` | Up to 100 posts in one call | 20 per post found |
-| `instagram_get_post_comments` | Beta: the comments that the logged-out page of a post holds; no cursor | 20 per call |
+| `instagram_get_user` | One profile, by username | 8 |
+| `instagram_get_users` | Up to 100 profiles in one call | 8 per profile found |
+| `instagram_get_user_posts` | The posts of an account, newest first, 12 a page, with `next_cursor` | 8 per page |
+| `instagram_get_users_posts` | The newest posts of up to 20 accounts in one call; one entry per account | 8 per account with posts |
+| `instagram_get_post` | One post or reel, by shortcode or address | 8 |
+| `instagram_get_posts` | Up to 100 posts in one call | 8 per post found |
+| `instagram_get_post_comments` | Beta: the comments that the logged-out page of a post holds; no cursor | 8 per call |
 | `instagram_get_balance` | Credits left and rate limit | free |
 
-The price is per call (one read of Instagram), not per item: a page of 12 posts costs 20 credits, the same as
+The price is per call (one read of Instagram), not per item: a page of 12 posts costs 8 credits, the same as
 one profile. A batch costs the same as the single reads it replaces, but takes one round trip. Empty results
 and failed requests cost nothing: a page with no posts, a username that does not exist, a deleted post, a
 private account. A repeated read inside the cache window (10 minutes for a profile, 5 for posts, 2 for
 comments) costs half; `fresh=True` skips the cache and costs double for a call with a cached copy.
 Every response carries `credits_charged` and `balance_remaining`, so the model can see the budget shrink and
-stop on its own. The 1,000 free credits of a new key give 50 calls.
+stop on its own. The 1,000 free credits of a new key give 125 calls.
 
 A `username` is 1 to 30 letters, digits, dots or underscores, with or without the `@`, in any case. A
 `shortcode` is the part after `/p/` or `/reel/` in the address of a post (case-sensitive); the tools also take
@@ -114,7 +114,7 @@ It signs in with OAuth on first use. Its registry name is `com.igdataapi/igdataa
 
 ## Keys and pricing
 
-Get a key at [igdataapi.com/dashboard](https://igdataapi.com/dashboard). 1,000 credits (50 calls) to start, no
+Get a key at [igdataapi.com/dashboard](https://igdataapi.com/dashboard). 1,000 credits (125 calls) to start, no
 card. Prepaid packs from $10; credits never expire. Live status: [igdataapi.com/status](https://igdataapi.com/status).
 Support: support@igdataapi.com.
 

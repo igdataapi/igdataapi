@@ -80,7 +80,7 @@ answer (`UserResponse`, `PostPage`, `PostResponse`, `UserBatch`, ...), on an err
 with the `code`, and `None` on a status the API reference does not list. Check the type with `isinstance`, as
 above.
 
-Price: 20 credits per call (one read of Instagram), 10 from cache; in a batch, 20 per profile, post or account
+Price: 8 credits per call (one read of Instagram), 4 from cache; in a batch, 8 per profile, post or account
 page found. Failures and empty pages are free.
 
 A username is taken with or without `@`, in any case. A shortcode is the part after `/p/` or `/reel/` in the

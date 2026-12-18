@@ -135,7 +135,7 @@ class GetUser(_Base):
     description: str = (
         "Public profile of one Instagram account, by username: full name, bio, link, counts of followers, "
         "following and posts, private, verified and business state, category and profile picture. "
-        f"{_LOGGED_OUT} A private account still gives its profile. Costs 20 credits."
+        f"{_LOGGED_OUT} A private account still gives its profile. Costs 8 credits."
     )
     args_schema: type[BaseModel] = _UserArgs
 
@@ -154,7 +154,7 @@ class GetUsers(_Base):
     name: str = "instagram_get_users"
     description: str = (
         "Profiles of up to 100 Instagram accounts in ONE call, by username, in input order. Costs the same "
-        "as single reads (20 credits per profile found) but takes one round trip. Usernames that do not "
+        "as single reads (8 credits per profile found) but takes one round trip. Usernames that do not "
         "exist are listed in errors with a reason and cost nothing."
     )
     args_schema: type[BaseModel] = _UsersArgs
@@ -177,7 +177,7 @@ class GetUserPosts(_Base):
         "Posts of one Instagram account, by username: 12 a page, newest first, with caption, hashtags, "
         "mentions, owner and one cover image. Pass next_cursor back as cursor for the next page. The time, "
         "likes, comments count, location and tagged accounts of a post are null here: read the post with "
-        "instagram_get_post or instagram_get_posts for them. Costs 20 credits per page, whatever its size; an empty page is free. A private account "
+        "instagram_get_post or instagram_get_posts for them. Costs 8 credits per page, whatever its size; an empty page is free. A private account "
         "gives not_found with reason private, free."
     )
     args_schema: type[BaseModel] = _UserPostsArgs
@@ -199,7 +199,7 @@ class GetUsersPosts(_Base):
     name: str = "instagram_get_users_posts"
     description: str = (
         "Newest posts of up to 20 Instagram accounts in ONE call: one entry per account, in input order, "
-        "each with username, posts and next_cursor when there is one. Costs 20 credits per account with "
+        "each with username, posts and next_cursor when there is one. Costs 8 credits per account with "
         "posts; an account with no posts, a private one or one that does not exist costs nothing (the "
         "last two are listed in errors with a reason)."
     )
@@ -226,7 +226,7 @@ class GetPost(_Base):
         "One Instagram post or reel, by shortcode or address: type (image, video, carousel), caption, "
         "hashtags, mentions, time, counts of likes, comments and video views, owner, location, tagged "
         "users and media. Media URLs expire at expires_at; do not give them as lasting links. "
-        f"{_LOGGED_OUT} Costs 20 credits."
+        f"{_LOGGED_OUT} Costs 8 credits."
     )
     args_schema: type[BaseModel] = _PostArgs
 
@@ -245,7 +245,7 @@ class GetPosts(_Base):
     name: str = "instagram_get_posts"
     description: str = (
         "Up to 100 Instagram posts or reels in ONE call, by shortcode or address, in input order. Costs "
-        "the same as single reads (20 credits per post found) but takes one round trip. Missing, private "
+        "the same as single reads (8 credits per post found) but takes one round trip. Missing, private "
         "or hidden posts are listed in errors with a reason and cost nothing."
     )
     args_schema: type[BaseModel] = _PostsArgs
@@ -258,7 +258,7 @@ class GetPostComments(_Base):
     name: str = "instagram_get_post_comments"
     description: str = (
         "BETA. The comments of one Instagram post, by shortcode or address: the 9-12 newest comments that "
-        "the logged-out page of the post holds, with text, time, likes and owner. No cursor and no replies. Costs 20 credits per call; a post with no "
+        "the logged-out page of the post holds, with text, time, likes and owner. No cursor and no replies. Costs 8 credits per call; a post with no "
         "comments on its page is free."
     )
     args_schema: type[BaseModel] = _PostArgs
@@ -278,7 +278,7 @@ class GetBalance(_Base):
     name: str = "instagram_get_balance"
     description: str = (
         "Credits left on this igdataapi key and its rate limit. Free. Call it before a large read to check "
-        "the budget covers the plan: each call to Instagram costs 20 credits."
+        "the budget covers the plan: each call to Instagram costs 8 credits."
     )
     args_schema: type[BaseModel] = _NoArgs
 

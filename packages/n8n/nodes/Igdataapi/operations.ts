@@ -130,7 +130,7 @@ export const OPERATIONS: Record<Resource, OperationSpec[]> = {
 			action: 'Get a profile',
 			path: userPath,
 			collection: 'single',
-			credits: '20 credits.',
+			credits: '8 credits.',
 		},
 		{
 			name: 'getUsers',
@@ -140,7 +140,7 @@ export const OPERATIONS: Record<Resource, OperationSpec[]> = {
 			path: () => '/v1/users/batch',
 			query: (p) => ({ usernames: cleanUsernames(p.usernames ?? '', MAX_USERS) }),
 			collection: 'data',
-			credits: '20 credits per profile found. Usernames that do not exist cost nothing.',
+			credits: '8 credits per profile found. Usernames that do not exist cost nothing.',
 		},
 		{
 			name: 'getUserPosts',
@@ -151,7 +151,7 @@ export const OPERATIONS: Record<Resource, OperationSpec[]> = {
 			path: (p) => `${userPath(p)}/posts`,
 			paged: true,
 			collection: 'data',
-			credits: '20 credits per page, whatever its size. An empty page is free; a private account is a not_found, free.',
+			credits: '8 credits per page, whatever its size. An empty page is free; a private account is a not_found, free.',
 		},
 		{
 			name: 'getUsersPosts',
@@ -163,7 +163,7 @@ export const OPERATIONS: Record<Resource, OperationSpec[]> = {
 			query: (p) => ({ usernames: cleanUsernames(p.usernames ?? '', MAX_USERS_POSTS) }),
 			collection: 'data',
 			credits:
-				'20 credits per account with posts. An account with no posts, a private one or one that does not exist costs nothing.',
+				'8 credits per account with posts. An account with no posts, a private one or one that does not exist costs nothing.',
 		},
 	],
 	post: [
@@ -175,7 +175,7 @@ export const OPERATIONS: Record<Resource, OperationSpec[]> = {
 			action: 'Get a post',
 			path: postPath,
 			collection: 'single',
-			credits: '20 credits.',
+			credits: '8 credits.',
 		},
 		{
 			name: 'getPosts',
@@ -185,7 +185,7 @@ export const OPERATIONS: Record<Resource, OperationSpec[]> = {
 			path: () => '/v1/posts/batch',
 			query: (p) => ({ shortcodes: cleanShortcodes(p.shortcodes ?? '', MAX_POSTS) }),
 			collection: 'data',
-			credits: '20 credits per post found. Missing, private and hidden posts cost nothing.',
+			credits: '8 credits per post found. Missing, private and hidden posts cost nothing.',
 		},
 		{
 			name: 'getPostComments',
@@ -195,7 +195,7 @@ export const OPERATIONS: Record<Resource, OperationSpec[]> = {
 			action: 'Get the comments of a post',
 			path: (p) => `${postPath(p)}/comments`,
 			collection: 'data',
-			credits: '20 credits per call. A post with no comments on its page is free.',
+			credits: '8 credits per call. A post with no comments on its page is free.',
 		},
 	],
 	account: [

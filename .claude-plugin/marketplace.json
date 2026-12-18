@@ -11,7 +11,7 @@
       "name": "igdataapi",
       "source": "./plugins/igdataapi",
       "displayName": "igdataapi",
-      "description": "Read public Instagram data as a logged-out visitor sees it: profiles, the newest posts of an account, posts and reels, and the comments of a post (beta). Hosted MCP server, OAuth sign-in, 20 credits per call. No Instagram login, so no posts of private accounts, no stories and no follower lists.",
+      "description": "Read public Instagram data as a logged-out visitor sees it: profiles, the newest posts of an account, posts and reels, and the comments of a post (beta). Hosted MCP server, OAuth sign-in, 8 credits per call. No Instagram login, so no posts of private accounts, no stories and no follower lists.",
       "version": "0.1.0",
       "category": "data",
       "license": "MIT",

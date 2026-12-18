@@ -22,7 +22,7 @@ export class IgdataapiApi implements ICredentialType {
 			required: true,
 			placeholder: 'ig_live_...',
 			description:
-				'Key from <a href="https://igdataapi.com/dashboard" target="_blank">igdataapi.com/dashboard</a>. New keys start with 1,000 free credits (50 calls), no card.',
+				'Key from <a href="https://igdataapi.com/dashboard" target="_blank">igdataapi.com/dashboard</a>. New keys start with 1,000 free credits (125 calls), no card.',
 		},
 	];
 

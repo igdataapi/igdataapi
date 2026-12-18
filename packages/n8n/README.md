@@ -22,7 +22,7 @@ npm install n8n-nodes-igdataapi
 ## Credentials
 
 Get a key at [igdataapi.com/dashboard](https://igdataapi.com/dashboard). New keys start with 1,000 free credits
-(50 calls) and no card. In n8n add an **igdataapi API** credential and paste the key (it starts with
+(125 calls) and no card. In n8n add an **igdataapi API** credential and paste the key (it starts with
 `ig_live_`). The credential test calls `/v1/me`, which is free and reports the balance, so a green tick also
 proves the key has credits.
 
@@ -35,18 +35,18 @@ same reads.
 
 | Operation | MCP tool | Reads | Credits |
 |---|---|---|---|
-| Get | `get_user` | One profile, by username | 20 |
-| Get Many | `get_users` | Up to 100 profiles in one request | 20 per profile found |
-| Get Posts | `get_user_posts` | The posts of an account, newest first, 12 a page, with `next_cursor` | 20 per page |
-| Get Posts of Many | `get_users_posts` | The newest posts of up to 20 accounts in one request; one item per account | 20 per account with posts |
+| Get | `get_user` | One profile, by username | 8 |
+| Get Many | `get_users` | Up to 100 profiles in one request | 8 per profile found |
+| Get Posts | `get_user_posts` | The posts of an account, newest first, 12 a page, with `next_cursor` | 8 per page |
+| Get Posts of Many | `get_users_posts` | The newest posts of up to 20 accounts in one request; one item per account | 8 per account with posts |
 
 **Post**
 
 | Operation | MCP tool | Reads | Credits |
 |---|---|---|---|
-| Get | `get_post` | One post or reel, by shortcode or address | 20 |
-| Get Many | `get_posts` | Up to 100 posts in one request | 20 per post found |
-| Get Comments (Beta) | `get_post_comments` | The comments that the logged-out page of a post holds; no next page | 20 per call |
+| Get | `get_post` | One post or reel, by shortcode or address | 8 |
+| Get Many | `get_posts` | Up to 100 posts in one request | 8 per post found |
+| Get Comments (Beta) | `get_post_comments` | The comments that the logged-out page of a post holds; no next page | 8 per call |
 
 **Account**
 
@@ -54,8 +54,8 @@ same reads.
 |---|---|---|---|
 | Get Balance | `get_balance` | Credits left and the rate limit | free |
 
-The price is per call (one read of Instagram), not per item: a page of 12 posts costs 20 credits, the same as
-one profile. In a batch, each profile, post or account page that is found costs 20. Empty results and failed
+The price is per call (one read of Instagram), not per item: a page of 12 posts costs 8 credits, the same as
+one profile. In a batch, each profile, post or account page that is found costs 8. Empty results and failed
 requests cost nothing: a page with no posts, a username that does not exist, a deleted post, a private
 account. A repeated read inside the cache window (10 minutes for a profile, 5 for posts, 2 for comments) costs
 half.

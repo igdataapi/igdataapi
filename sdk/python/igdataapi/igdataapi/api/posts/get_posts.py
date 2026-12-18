@@ -98,7 +98,7 @@ def sync_detailed(
     """Posts by shortcode or address, batch
 
      Up to 100 posts or reels in one call, by shortcode or address, with the fields of a single post.
-    20 credits per post found; posts that do not exist or that Instagram does not show are listed in
+    8 credits per post found; posts that do not exist or that Instagram does not show are listed in
     `errors` with a reason and cost nothing. Duplicates are folded (an address and its shortcode are one
     input). Results in input order.
     Also `GET /v1/posts/batch?shortcodes=DBx1a2B3c4D,DCy5e6F7g8H`.
@@ -138,7 +138,7 @@ def sync(
     """Posts by shortcode or address, batch
 
      Up to 100 posts or reels in one call, by shortcode or address, with the fields of a single post.
-    20 credits per post found; posts that do not exist or that Instagram does not show are listed in
+    8 credits per post found; posts that do not exist or that Instagram does not show are listed in
     `errors` with a reason and cost nothing. Duplicates are folded (an address and its shortcode are one
     input). Results in input order.
     Also `GET /v1/posts/batch?shortcodes=DBx1a2B3c4D,DCy5e6F7g8H`.
@@ -173,7 +173,7 @@ async def asyncio_detailed(
     """Posts by shortcode or address, batch
 
      Up to 100 posts or reels in one call, by shortcode or address, with the fields of a single post.
-    20 credits per post found; posts that do not exist or that Instagram does not show are listed in
+    8 credits per post found; posts that do not exist or that Instagram does not show are listed in
     `errors` with a reason and cost nothing. Duplicates are folded (an address and its shortcode are one
     input). Results in input order.
     Also `GET /v1/posts/batch?shortcodes=DBx1a2B3c4D,DCy5e6F7g8H`.
@@ -211,7 +211,7 @@ async def asyncio(
     """Posts by shortcode or address, batch
 
      Up to 100 posts or reels in one call, by shortcode or address, with the fields of a single post.
-    20 credits per post found; posts that do not exist or that Instagram does not show are listed in
+    8 credits per post found; posts that do not exist or that Instagram does not show are listed in
     `errors` with a reason and cost nothing. Duplicates are folded (an address and its shortcode are one
     input). Results in input order.
     Also `GET /v1/posts/batch?shortcodes=DBx1a2B3c4D,DCy5e6F7g8H`.

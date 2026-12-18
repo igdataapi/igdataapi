@@ -50,13 +50,13 @@ def test_the_tools_are_the_mcp_tools_with_a_prefix():
 @respx.mock
 def test_get_user_puts_an_at_sign_in_the_path_and_lower_cases_the_name():
     route = respx.get(f"{BASE}/v1/users/@natgeo").mock(
-        return_value=httpx.Response(200, json={"data": {"username": "natgeo"}, "credits_charged": 20})
+        return_value=httpx.Response(200, json={"data": {"username": "natgeo"}, "credits_charged": 8})
     )
     out = GetUser(client=client()).invoke({"username": " @NatGeo "})
     assert route.called
     assert dict(route.calls.last.request.url.params) == {}
     assert route.calls.last.request.headers["x-api-key"] == "ig_live_test"
-    assert json.loads(out)["credits_charged"] == 20
+    assert json.loads(out)["credits_charged"] == 8
 
 
 @respx.mock
@@ -119,7 +119,7 @@ def test_a_username_of_only_dots_stays_inside_its_segment_behind_the_at_sign():
 @respx.mock
 def test_get_post_takes_a_shortcode_or_the_address_of_a_post(value):
     route = respx.get(f"{BASE}/v1/posts/{CODE}").mock(
-        return_value=httpx.Response(200, json={"data": {"shortcode": CODE}, "credits_charged": 20})
+        return_value=httpx.Response(200, json={"data": {"shortcode": CODE}, "credits_charged": 8})
     )
     out = json.loads(GetPost(client=client()).invoke({"shortcode": value}))
     assert route.called
@@ -201,7 +201,7 @@ def test_posts_batch_turns_addresses_into_shortcodes():
 @respx.mock
 def test_comments_read_the_route_of_the_post_with_no_cursor():
     route = respx.get(f"{BASE}/v1/posts/{CODE}/comments").mock(
-        return_value=httpx.Response(200, json={"data": [{"id": "1", "text": "wow"}], "credits_charged": 20})
+        return_value=httpx.Response(200, json={"data": [{"id": "1", "text": "wow"}], "credits_charged": 8})
     )
     out = json.loads(GetPostComments(client=client()).invoke({"shortcode": f"https://www.instagram.com/p/{CODE}/"}))
     assert dict(route.calls.last.request.url.params) == {}
@@ -312,4 +312,4 @@ def test_the_toolkit_shares_one_client():
 def test_every_tool_describes_what_it_costs():
     for tool in IgdataapiToolkit.from_api_key("ig_live_test").get_tools():
         text = tool.description.lower()
-        assert "20 credits" in text or "free" in text
+        assert "8 credits" in text or "free" in text

@@ -9,10 +9,10 @@ info:
     Data: profiles, the posts of an account (newest first, 12 a page), posts and reels by shortcode or by
     address, and the comments of a post (beta: the 9-12 newest comments of the logged-out post page).
 
-    Price: **20 credits per call**, that is one read of Instagram, whatever the number of items. A profile,
-    a post, a page of posts and a page of comments each cost 20. In a batch, 20 per profile, post or account
+    Price: **8 credits per call**, that is one read of Instagram, whatever the number of items. A profile,
+    a post, a page of posts and a page of comments each cost 8. In a batch, 8 per profile, post or account
     page found. A page with no item, a `not_found` and every other failure cost nothing. A response from
-    cache costs half (10); `fresh=true` costs double (40) when it skips a cached copy. Every response
+    cache costs half (4); `fresh=true` costs double (16) when it skips a cached copy. Every response
     carries `credits_charged`, `balance_remaining`, `cache` and `request_id`. Every object carries
     `collected_at`: the time we read it from Instagram.
 
@@ -144,7 +144,7 @@ components:
       in: query
       schema: { type: boolean, default: false }
       description: |
-        Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+        Read Instagram again and skip the cache. A call that has a cached copy costs 2x (16 credits) and is
         marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
         `fresh`.
   schemas:
@@ -286,8 +286,8 @@ components:
       required: [items, credits_charged, balance_remaining, cache, request_id]
       properties:
         items: { type: integer, description: Objects returned. }
-        credits_charged: { type: number, example: 20, description: "20 for a read of Instagram, 10 from cache, 40 with `fresh=true` over a cached copy, 0 for an empty page." }
-        balance_remaining: { type: number, example: 79980 }
+        credits_charged: { type: number, example: 8, description: "8 for a read of Instagram, 4 from cache, 16 with `fresh=true` over a cached copy, 0 for an empty page." }
+        balance_remaining: { type: number, example: 79992 }
         cache: { type: string, enum: [miss, hit, bypass], description: "`miss`: read from Instagram, normal price. `hit`: from cache, half price. `bypass`: `fresh=true` skipped a cached copy, 2x." }
         request_id: { type: string, format: uuid }
     UserResponse:
@@ -336,7 +336,7 @@ components:
           description: Inputs that returned nothing, with the reason. Never charged.
           items: { $ref: "#/components/schemas/BatchError" }
         items: { type: integer, description: "Objects returned. In the posts batch of accounts: posts returned, for all accounts together." }
-        credits_charged: { type: number, description: "20 for each profile, post or account page found (10 from cache, 40 with `fresh=true` over a cached copy); an account with no posts is free." }
+        credits_charged: { type: number, description: "8 for each profile, post or account page found (4 from cache, 16 with `fresh=true` over a cached copy); an account with no posts is free." }
         balance_remaining: { type: number }
         cache: { type: string, enum: [miss, hit, mixed, bypass], description: "The mode of the found inputs when they all agree, else `mixed`." }
         cache_hits: { type: integer, description: Inputs served from cache, at half price. }
@@ -617,7 +617,7 @@ paths:
       tags: [users]
       summary: Profiles by username, batch
       description: |
-        Up to 100 profiles in one call, by username. 20 credits per profile found; accounts that do not exist
+        Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not exist
         or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates are
         folded, with no regard to case and to a leading `@`. Results in input order.
         Also `GET /v1/users/batch?usernames=natgeo,nasa`.
@@ -651,7 +651,7 @@ paths:
       summary: Newest posts of many accounts, batch
       description: |
         The first page (up to 12 posts, newest first) of up to 20 accounts in one call, by username, with the
-        fields of a post in a list of posts. 20 credits per account page; an account with no posts is an entry
+        fields of a post in a list of posts. 8 credits per account page; an account with no posts is an entry
         with an empty `posts` list and costs nothing. A private account, or one that could not be read, is in
         `errors` and costs nothing. Duplicates are folded. Results in input order.
         The `next_cursor` of an entry continues that list on `/v1/users/{username}/posts`.
@@ -685,7 +685,7 @@ paths:
       tags: [users]
       summary: Profile by username
       description: |
-        20 credits. A private account comes back with `is_private: true`. The account whose username is `batch`
+        8 credits. A private account comes back with `is_private: true`. The account whose username is `batch`
         is at `/v1/users/@batch`.
       parameters:
         - { $ref: "#/components/parameters/username" }
@@ -708,7 +708,7 @@ paths:
       tags: [users]
       summary: Posts of an account
       description: |
-        The posts of an account, newest first: up to 12 a page. 20 credits per page, free when the page is
+        The posts of an account, newest first: up to 12 a page. 8 credits per page, free when the page is
         empty. Send `next_cursor` back as `cursor` for the next page. The posts have the fields of a post in a
         list of posts (see `Post`): read a post by its shortcode for its time, likes, comments count, location
         and tagged accounts. A private account is a `404` with reason `private`, free.
@@ -735,7 +735,7 @@ paths:
       summary: Posts by shortcode or address, batch
       description: |
         Up to 100 posts or reels in one call, by shortcode or address, with the fields of a single post.
-        20 credits per post found; posts that do not exist or that Instagram does not show are listed in
+        8 credits per post found; posts that do not exist or that Instagram does not show are listed in
         `errors` with a reason and cost nothing. Duplicates are folded (an address and its shortcode are one
         input). Results in input order.
         Also `GET /v1/posts/batch?shortcodes=DBx1a2B3c4D,DCy5e6F7g8H`.
@@ -774,7 +774,7 @@ paths:
       tags: [posts]
       summary: Post or reel by shortcode or address
       description: |
-        20 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
+        8 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
         `product_type: clips`. A post whose shortcode is `batch` is readable by its address, or through
         `/v1/posts/batch`.
       parameters:
@@ -798,7 +798,7 @@ paths:
       tags: [posts]
       summary: Comments of a post (beta)
       description: |
-        Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 20 credits, free
+        Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 8 credits, free
         when the post has no comments. This endpoint is not on the status page while it is beta.
       x-beta: true
       parameters:

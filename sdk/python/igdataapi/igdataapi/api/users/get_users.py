@@ -97,7 +97,7 @@ def sync_detailed(
 ) -> Response[Error | UserBatch]:
     """Profiles by username, batch
 
-     Up to 100 profiles in one call, by username. 20 credits per profile found; accounts that do not
+     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not
     exist
     or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates
     are
@@ -138,7 +138,7 @@ def sync(
 ) -> Error | UserBatch | None:
     """Profiles by username, batch
 
-     Up to 100 profiles in one call, by username. 20 credits per profile found; accounts that do not
+     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not
     exist
     or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates
     are
@@ -174,7 +174,7 @@ async def asyncio_detailed(
 ) -> Response[Error | UserBatch]:
     """Profiles by username, batch
 
-     Up to 100 profiles in one call, by username. 20 credits per profile found; accounts that do not
+     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not
     exist
     or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates
     are
@@ -213,7 +213,7 @@ async def asyncio(
 ) -> Error | UserBatch | None:
     """Profiles by username, batch
 
-     Up to 100 profiles in one call, by username. 20 credits per profile found; accounts that do not
+     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not
     exist
     or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates
     are

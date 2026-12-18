@@ -100,7 +100,7 @@ def sync_detailed(
 ) -> Response[Error | PostResponse]:
     """Post or reel by shortcode or address
 
-     20 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
+     8 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
     `product_type: clips`. A post whose shortcode is `batch` is readable by its address, or through
     `/v1/posts/batch`.
 
@@ -136,7 +136,7 @@ def sync(
 ) -> Error | PostResponse | None:
     """Post or reel by shortcode or address
 
-     20 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
+     8 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
     `product_type: clips`. A post whose shortcode is `batch` is readable by its address, or through
     `/v1/posts/batch`.
 
@@ -167,7 +167,7 @@ async def asyncio_detailed(
 ) -> Response[Error | PostResponse]:
     """Post or reel by shortcode or address
 
-     20 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
+     8 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
     `product_type: clips`. A post whose shortcode is `batch` is readable by its address, or through
     `/v1/posts/batch`.
 
@@ -201,7 +201,7 @@ async def asyncio(
 ) -> Error | PostResponse | None:
     """Post or reel by shortcode or address
 
-     20 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
+     8 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
     `product_type: clips`. A post whose shortcode is `batch` is readable by its address, or through
     `/v1/posts/batch`.
 
