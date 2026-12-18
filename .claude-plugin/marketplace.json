@@ -1,0 +1,38 @@
+{
+  "name": "igdataapi",
+  "description": "Read-only public Instagram data for agents, as a logged-out visitor sees it: profiles, the newest posts of an account, posts and reels, and post comments (beta).",
+  "owner": {
+    "name": "igdataapi.com",
+    "email": "hello@igdataapi.com",
+    "url": "https://igdataapi.com"
+  },
+  "plugins": [
+    {
+      "name": "igdataapi",
+      "source": "./plugins/igdataapi",
+      "displayName": "igdataapi",
+      "description": "Read public Instagram data as a logged-out visitor sees it: profiles, the newest posts of an account, posts and reels, and the comments of a post (beta). Hosted MCP server, OAuth sign-in, 20 credits per call. No Instagram login, so no posts of private accounts, no stories and no follower lists.",
+      "version": "0.1.0",
+      "category": "data",
+      "license": "MIT",
+      "homepage": "https://igdataapi.com/docs/mcp",
+      "repository": "https://github.com/igdataapi/igdataapi",
+      "author": {
+        "name": "igdataapi.com",
+        "email": "hello@igdataapi.com",
+        "url": "https://igdataapi.com"
+      },
+      "keywords": [
+        "instagram",
+        "social",
+        "profiles",
+        "posts",
+        "reels",
+        "comments",
+        "mcp",
+        "research",
+        "read-only"
+      ]
+    }
+  ]
+}

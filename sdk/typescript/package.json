@@ -1,0 +1,52 @@
+{
+  "name": "igdataapi",
+  "version": "0.1.0",
+  "description": "TypeScript client for igdataapi.com, a read-only API for public Instagram data: profiles, the posts of an account, posts and reels, and comments (beta). Not affiliated with or endorsed by Instagram or Meta.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "homepage": "https://igdataapi.com/docs/sdks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/igdataapi/igdataapi.git"
+  },
+  "keywords": [
+    "instagram",
+    "instagram-api",
+    "api",
+    "posts",
+    "reels",
+    "comments",
+    "sdk",
+    "igdataapi",
+    "social-media",
+    "research",
+    "mcp",
+    "agent",
+    "llm"
+  ],
+  "bugs": {
+    "url": "https://github.com/igdataapi/igdataapi/issues"
+  },
+  "scripts": {
+    "generate": "openapi-ts",
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "pnpm generate && pnpm build"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "typescript": "^6.0.3"
+  }
+}

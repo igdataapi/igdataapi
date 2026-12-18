@@ -1,0 +1,818 @@
+openapi: 3.1.0
+info:
+  title: igdataapi.com API
+  version: 0.1.0
+  description: |
+    A read-only API for public Instagram data. It reads only what a logged-out visitor of instagram.com
+    sees: no Instagram login is used or needed. Not affiliated with or endorsed by Instagram or Meta.
+
+    Data: profiles, the posts of an account (newest first, 12 a page), posts and reels by shortcode or by
+    address, and the comments of a post (beta: the 9-12 newest comments of the logged-out post page).
+
+    Price: **20 credits per call**, that is one read of Instagram, whatever the number of items. A profile,
+    a post, a page of posts and a page of comments each cost 20. In a batch, 20 per profile, post or account
+    page found. A page with no item, a `not_found` and every other failure cost nothing. A response from
+    cache costs half (10); `fresh=true` costs double (40) when it skips a cached copy. Every response
+    carries `credits_charged`, `balance_remaining`, `cache` and `request_id`. Every object carries
+    `collected_at`: the time we read it from Instagram.
+
+    Fields that Instagram does not show to a logged-out visitor are `null`, and their names are in the
+    `unavailable` array of the object. Media URLs are Instagram CDN URLs that expire (`expires_at`): store
+    the file, not the URL. We do not store or re-host media.
+
+    Batch reads: `/v1/users/batch` and `/v1/posts/batch` take up to 100 usernames or posts per call.
+    `/v1/users/posts/batch` gives the newest posts of up to 20 accounts per call.
+    MCP: the same data is served to agents at `https://api.igdataapi.com/mcp` (Streamable HTTP, same key).
+    Docs for agents: `https://igdataapi.com/llms.txt`.
+
+    ## Versioning and deprecation
+
+    The major version is in the path: every endpoint begins `/v1/`. Inside a major
+    version we only add — new endpoints, new optional parameters, new fields on an
+    object. Adding a field is not a breaking change, so parse defensively and ignore
+    what you do not know.
+
+    A change that would break a caller opens `/v2/` instead. When that happens `/v1/`
+    keeps answering for **at least 12 months**, and every `/v1/` response carries the
+    notice for the whole of that period:
+
+    - `Deprecation: <HTTP-date>` — when the version was declared deprecated (RFC 9745).
+    - `Sunset: <HTTP-date>` — the earliest date it may stop answering (RFC 8594).
+    - `Link: <https://igdataapi.com/docs/versioning>; rel="deprecation"` — what changed
+      and how to move.
+
+    No header, no sunset: absence of `Sunset` on a response is the promise that this
+    version is not going away inside the notice period. Nothing is ever removed from
+    `/v1/` without it.
+
+    ## Rate limits
+
+    Every `/v1/` response carries `RateLimit` and `RateLimit-Policy` (header names from
+    the IETF draft draft-ietf-httpapi-ratelimit-headers), on a refusal as much as on a
+    success, so a client can throttle without first being refused. A `429` also carries
+    `Retry-After` in whole seconds. The limit is per account, not per key, and rises with
+    the total paid: 1 request per second before the first pack, 20 from it, up to 200.
+
+    One account can have 16 reads of Instagram in progress at the same time. A further call
+    waits up to 5 seconds for a place, then gets `503` with the code `busy` and
+    `Retry-After: 2`, free. A response served from cache does not count.
+
+    One account can make a set number of reads of Instagram in one hour: 400 after the
+    first pack, 60 before it. A response served from cache does not count. Above it, a
+    call that needs a read gets `429` with the code `capacity_share` and `Retry-After`
+    (the seconds to the next hour of the account), free; cached answers still work.
+
+    The keyless endpoints — `GET /`, `/status`, `/healthz` and `/openapi.yaml` — carry
+    the same two headers under a separate policy named `public`: 10 requests per second
+    per address. That is far above any real caller and exists to stop a loop, not to
+    ration a public document.
+
+    ## Errors
+
+    Every failure is one shape, documented as `Error` below: an `error` object with a
+    stable machine-readable `code`, a human-readable `message`, and the `request_id`
+    to quote in support. The same body is served as `application/problem+json`
+    (RFC 9457) to callers that ask for it, with `type`, `title`, `status` and
+    `detail` alongside the same fields. Failed requests are never charged.
+  termsOfService: https://igdataapi.com/terms
+  contact:
+    name: igdataapi.com
+    url: https://igdataapi.com
+    email: hello@igdataapi.com
+externalDocs:
+  description: Guides and quickstart
+  url: https://igdataapi.com/docs
+servers:
+  - url: https://api.igdataapi.com
+security:
+  - ApiKey: []
+  - OAuth2: [read]
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: |
+        Your key (`ig_live_...`) from https://igdataapi.com/dashboard grants the `read` scope and nothing else.
+    OAuth2:
+      type: oauth2
+      description: |
+        For a hosted client that cannot be handed a key: it registers itself (RFC 7591),
+        sends the person through a consent screen, and exchanges a PKCE-bound code.
+        Discovery starts at https://api.igdataapi.com/.well-known/oauth-protected-resource.
+        The credential it receives is an ordinary API key on the approving account.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://igdataapi.com/oauth/authorize
+          tokenUrl: https://igdataapi.com/api/oauth/token
+          refreshUrl: https://igdataapi.com/api/oauth/token
+          scopes:
+            read: |
+              Read public Instagram data: profiles, the posts of an account, posts and reels, and the
+              comments of a post. This is the only scope the API has, because there is no write path in the
+              product: no posting, no direct messages, no mutation of anything on Instagram.
+  parameters:
+    username:
+      name: username
+      in: path
+      required: true
+      schema: { type: string, pattern: "^@?[A-Za-z0-9._]{1,30}$" }
+      example: natgeo
+      description: |
+        The username: 1 to 30 letters, digits, periods or underscores, with or without `@`, in any case.
+        The API uses it in lower case. The account whose username is `batch` is at `/v1/users/@batch`.
+    shortcode:
+      name: shortcode
+      in: path
+      required: true
+      schema: { type: string }
+      example: DBx1a2B3c4D
+      description: |
+        The shortcode of a post or a reel: 5 to 64 letters, digits, `_` or `-`, the part after `/p/` or
+        `/reel/` in its address. The case counts. The full address (URL-encoded) is also accepted, for example
+        `https%3A%2F%2Fwww.instagram.com%2Freel%2FDBx1a2B3c4D%2F`; it is changed to its shortcode.
+    cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+      description: |
+        Opaque cursor from `next_cursor` of the previous page. Send it back as it is. No `next_cursor` means
+        the end of the list, or that Instagram gives no next page to a logged-out visitor.
+    fresh:
+      name: fresh
+      in: query
+      schema: { type: boolean, default: false }
+      description: |
+        Read Instagram again and skip the cache. A call that has a cached copy costs 2x (40 credits) and is
+        marked `"cache": "bypass"`. A call with no cached copy costs the normal price, as it would without
+        `fresh`.
+  schemas:
+    User:
+      type: object
+      description: |
+        A profile, as a logged-out visitor sees it. Fields that Instagram does not show are `null`, and their
+        names are in `unavailable`. On 15 Dec 2026, `is_business` and `category` are always null, and `posts`
+        is null when Instagram shows the count only rounded ("1.2K posts").
+      required: [id, username, full_name, biography, external_url, followers, following, posts, is_private, is_verified,
+                 is_business, category, profile_pic_url, profile_pic_expires_at, url, unavailable, collected_at]
+      properties:
+        id: { type: string, example: "787132", description: The numeric account id. It stays the same when the username changes. }
+        username: { type: string, example: natgeo, description: The name in the address of the profile, in lower case. }
+        full_name: { type: string, example: National Geographic, description: The display name. Empty when the account has none. }
+        biography: { type: string, description: The text of the profile. Empty when the account has none. }
+        external_url: { type: [string, "null"], format: uri, description: The first link of the profile, when it has one. }
+        followers: { type: [integer, "null"], example: 280000000 }
+        following: { type: [integer, "null"], example: 150 }
+        posts: { type: [integer, "null"], example: 31000, description: "The posts of the account. Null when Instagram shows the count only rounded." }
+        is_private:
+          type: boolean
+          description: |
+            `true`: Instagram shows the profile, but not its posts, to a logged-out visitor. The posts of a private
+            account are a `404` with reason `private`, free.
+        is_verified: { type: boolean }
+        is_business: { type: [boolean, "null"], description: "Always null on 15 Dec 2026: the logged-out page does not show it." }
+        category: { type: [string, "null"], description: "Always null on 15 Dec 2026: the logged-out page does not show it." }
+        profile_pic_url:
+          type: string
+          format: uri
+          description: The profile picture (150 x 150) on the Instagram CDN. It stops working at `profile_pic_expires_at`.
+        profile_pic_expires_at: { type: [string, "null"], format: date-time }
+        url: { type: string, format: uri, example: "https://www.instagram.com/natgeo/" }
+        unavailable:
+          type: array
+          items: { type: string }
+          example: [is_business, category]
+          description: The names of the fields that are null because Instagram does not show them to a logged-out visitor.
+        collected_at:
+          type: string
+          format: date-time
+          example: "2026-12-15T08:55:12Z"
+          description: |
+            When we read this object from Instagram: UTC, whole seconds. A response from cache (`"cache": "hit"`)
+            keeps the time of its own read; `fresh=true` gives a new read and a new time.
+    UserSummary:
+      type: object
+      description: |
+        A short profile: the owner of a post or of a comment. In a post of a list of posts, the owner of a collab
+        post can be the other account, with only `id` and `username`. In a comment, `full_name` is null.
+      required: [id, username, full_name, is_verified, profile_pic_url]
+      properties:
+        id: { type: string, example: "787132" }
+        username: { type: string, example: natgeo }
+        full_name: { type: [string, "null"], example: National Geographic }
+        is_verified: { type: [boolean, "null"] }
+        profile_pic_url: { type: [string, "null"], format: uri }
+    Location:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: string }
+        name: { type: string, example: Yellowstone National Park }
+        slug: { type: [string, "null"], description: "Always null on 15 Dec 2026." }
+    Media:
+      type: object
+      description: |
+        One image or video. The URL is on the Instagram CDN and stops working at `expires_at`: on 15 Dec 2026,
+        about 4 days after the read for an image and 1 to 2 days for a video. Store the file, not the URL.
+      required: [type, url, width, height, expires_at, accessibility_caption]
+      properties:
+        type: { type: string, enum: [image, video] }
+        url: { type: string, format: uri }
+        width: { type: [integer, "null"], example: 1080, description: Null in a post of a list of posts (the cover image has no size there). }
+        height: { type: [integer, "null"], example: 1350 }
+        expires_at: { type: [string, "null"], format: date-time }
+        accessibility_caption: { type: [string, "null"], description: The alt text of an image, when Instagram gives it. }
+    Post:
+      type: object
+      description: |
+        A post: an image, a video or reel, or a carousel.
+
+        **A single post** (`/v1/posts/{shortcode}`, `/v1/posts/batch`) has all the fields that the logged-out
+        post page shows: `taken_at`, `likes` (null when the owner hides the counts), `comments_count`,
+        `location`, `tagged_users`, and `media` with one item for each slide of a carousel, with width and
+        height.
+
+        **A post in a list of posts** (`/v1/users/{username}/posts`, `/v1/users/posts/batch`) has only `id`,
+        `shortcode`, `url`, `type`, `product_type`, `caption`, `hashtags`, `mentions`, `owner` and one `media`
+        item: the cover image, with no size. `taken_at`, `likes`, `comments_count`, `location` and
+        `tagged_users` are null there and named in `unavailable`. Read the post by its shortcode for them.
+
+        `video_views` and `video_plays` are null for all posts on 15 Dec 2026: the logged-out page has no view
+        or play count.
+      required: [id, shortcode, url, type, product_type, caption, hashtags, mentions, taken_at, likes, comments_count,
+                 video_views, video_plays, owner, location, media, tagged_users, unavailable, collected_at]
+      properties:
+        id: { type: string, description: The numeric media id. }
+        shortcode: { type: string, example: DBx1a2B3c4D }
+        url: { type: string, format: uri, example: "https://www.instagram.com/p/DBx1a2B3c4D/" }
+        type: { type: string, enum: [image, video, carousel] }
+        product_type: { type: [string, "null"], example: clips, description: "As Instagram names it, for example `feed`, `clips` (a reel) or `carousel_container`." }
+        caption: { type: [string, "null"] }
+        hashtags: { type: array, items: { type: string }, example: [wildlife], description: The hashtags of the caption, without `#`. }
+        mentions: { type: array, items: { type: string }, example: [natgeotravel], description: The accounts named in the caption, without `@`. }
+        taken_at: { type: [string, "null"], format: date-time, description: When the post was published. Null in a list of posts. }
+        likes: { type: [integer, "null"], description: Null when the owner hides the counts, and in a list of posts. }
+        comments_count: { type: [integer, "null"], description: Null in a list of posts. }
+        video_views: { type: [integer, "null"], description: "Always null on 15 Dec 2026." }
+        video_plays: { type: [integer, "null"], description: "Always null on 15 Dec 2026." }
+        owner: { $ref: "#/components/schemas/UserSummary" }
+        location:
+          description: The place of the post, or null. Always null in a list of posts.
+          oneOf:
+            - $ref: "#/components/schemas/Location"
+            - type: "null"
+        media: { type: array, items: { $ref: "#/components/schemas/Media" } }
+        tagged_users:
+          type: [array, "null"]
+          items: { type: string }
+          description: The usernames tagged in the media, once each over all slides. Null in a list of posts.
+        unavailable: { type: array, items: { type: string }, example: [video_views, video_plays] }
+        collected_at: { type: string, format: date-time, example: "2026-12-15T08:55:12Z" }
+    Comment:
+      type: object
+      description: Beta. One comment of a post. `owner.full_name` and `replies_count` are null on 15 Dec 2026.
+      required: [id, text, created_at, likes, owner, replies_count, collected_at]
+      properties:
+        id: { type: string }
+        text: { type: string }
+        created_at: { type: [string, "null"], format: date-time }
+        likes: { type: [integer, "null"] }
+        owner: { $ref: "#/components/schemas/UserSummary" }
+        replies_count: { type: [integer, "null"], description: "Always null on 15 Dec 2026." }
+        collected_at: { type: string, format: date-time, example: "2026-12-15T08:55:12Z" }
+    Meta:
+      type: object
+      required: [items, credits_charged, balance_remaining, cache, request_id]
+      properties:
+        items: { type: integer, description: Objects returned. }
+        credits_charged: { type: number, example: 20, description: "20 for a read of Instagram, 10 from cache, 40 with `fresh=true` over a cached copy, 0 for an empty page." }
+        balance_remaining: { type: number, example: 79980 }
+        cache: { type: string, enum: [miss, hit, bypass], description: "`miss`: read from Instagram, normal price. `hit`: from cache, half price. `bypass`: `fresh=true` skipped a cached copy, 2x." }
+        request_id: { type: string, format: uuid }
+    UserResponse:
+      allOf:
+        - $ref: "#/components/schemas/Meta"
+        - type: object
+          required: [data]
+          properties:
+            data: { $ref: "#/components/schemas/User" }
+    PostResponse:
+      allOf:
+        - $ref: "#/components/schemas/Meta"
+        - type: object
+          required: [data]
+          properties:
+            data: { $ref: "#/components/schemas/Post" }
+    PostPage:
+      allOf:
+        - $ref: "#/components/schemas/Meta"
+        - type: object
+          required: [data]
+          properties:
+            data: { type: array, items: { $ref: "#/components/schemas/Post" }, description: "Up to 12 posts, newest first, with the fields of a post in a list of posts." }
+            next_cursor: { type: string, description: "Send it as `cursor` to read the next page. Not there on the last page." }
+    CommentPage:
+      allOf:
+        - $ref: "#/components/schemas/Meta"
+        - type: object
+          required: [data]
+          properties:
+            data: { type: array, items: { $ref: "#/components/schemas/Comment" }, description: "The 9-12 newest comments that the logged-out post page holds. No next page." }
+    BatchError:
+      type: object
+      required: [input, code, message]
+      properties:
+        input: { type: string, description: "The username (without `@`, in lower case) or the shortcode." }
+        code: { type: string, enum: [not_found, no_credits, upstream_rate_limited, upstream_error, bad_request, busy, capacity_share] }
+        message: { type: string }
+        reason: { $ref: "#/components/schemas/NotFoundReason" }
+    BatchMeta:
+      type: object
+      required: [errors, items, credits_charged, balance_remaining, cache, cache_hits, request_id]
+      properties:
+        errors:
+          type: array
+          description: Inputs that returned nothing, with the reason. Never charged.
+          items: { $ref: "#/components/schemas/BatchError" }
+        items: { type: integer, description: "Objects returned. In the posts batch of accounts: posts returned, for all accounts together." }
+        credits_charged: { type: number, description: "20 for each profile, post or account page found (10 from cache, 40 with `fresh=true` over a cached copy); an account with no posts is free." }
+        balance_remaining: { type: number }
+        cache: { type: string, enum: [miss, hit, mixed, bypass], description: "The mode of the found inputs when they all agree, else `mixed`." }
+        cache_hits: { type: integer, description: Inputs served from cache, at half price. }
+        request_id: { type: string, format: uuid }
+    UserBatch:
+      allOf:
+        - $ref: "#/components/schemas/BatchMeta"
+        - type: object
+          required: [data]
+          properties:
+            data: { type: array, items: { $ref: "#/components/schemas/User" }, description: "Found profiles, in input order." }
+    PostBatch:
+      allOf:
+        - $ref: "#/components/schemas/BatchMeta"
+        - type: object
+          required: [data]
+          properties:
+            data: { type: array, items: { $ref: "#/components/schemas/Post" }, description: "Found posts, in input order, with the fields of a single post." }
+    UserPosts:
+      type: object
+      required: [username, posts]
+      properties:
+        username: { type: string, description: "The username from the request, without `@` and in lower case." }
+        posts: { type: array, items: { $ref: "#/components/schemas/Post" }, description: "The first page: up to 12 posts, newest first, with the fields of a post in a list of posts. Empty when the account has no posts." }
+        next_cursor: { type: string, description: "Send it to `/v1/users/{username}/posts` as `cursor` to read on. Not there on the last page." }
+    UserPostsBatch:
+      allOf:
+        - $ref: "#/components/schemas/BatchMeta"
+        - type: object
+          required: [data]
+          properties:
+            data: { type: array, items: { $ref: "#/components/schemas/UserPosts" }, description: "One entry for each account that was read, in input order." }
+    NotFoundReason:
+      type: string
+      enum: [nonexistent, private, unavailable, opted_out]
+      description: |
+        On each `not_found`, and only there: why the object is not there. `nonexistent`: no such account or
+        post, or it was deleted or removed; Instagram does not tell those apart. `private`: the posts of a
+        private account (its profile comes back with `is_private: true`). `unavailable`: Instagram does not
+        show the object to a logged-out visitor, for example an age-gated account. `opted_out`: the owner of
+        the account asked us not to return its data: its profile, its posts and the comments of its posts.
+        Free. In other answers such an account is left out: its posts in a list, its comments under other
+        posts, and its name in `tagged_users` and `mentions`.
+    ErrorBody:
+      description: The failure itself. `code` is stable; match on it, never on `message`.
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [missing_key, invalid_key, rate_limited, no_credits, email_not_allowed, owner_only, approval_required, bad_request, not_found, billing_disabled,
+                 upstream_rate_limited, upstream_error, busy, capacity_share, internal]
+        message: { type: string }
+        top_up_url:
+          type: string
+          format: uri
+          description: Only on `no_credits`. The page where a pack is bought.
+          example: https://igdataapi.com/dashboard/billing
+        reason: { $ref: "#/components/schemas/NotFoundReason" }
+    Error:
+      description: |
+        Every failure from this API, in one shape. Charged nothing, always carries a
+        `request_id`. The same failure is available as RFC 9457 `application/problem+json`
+        to callers that ask for it.
+      type: object
+      required: [error, request_id]
+      properties:
+        error: { $ref: "#/components/schemas/ErrorBody" }
+        request_id: { type: string }
+    Problem:
+      description: |
+        RFC 9457 view of the same failure, served when the caller sends
+        `Accept: application/problem+json`. Nothing new is reported — `type`, `title`,
+        `status` and `detail` are the registered names for what `error.code` and
+        `error.message` already said, so a generic client can read a failure it has no
+        specific handling for.
+      type: object
+      required: [type, title, status, code, request_id]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: A page describing this error code.
+          example: https://igdataapi.com/docs/errors#no_credits
+        title: { type: string, example: Balance is zero }
+        status: { type: integer, example: 402 }
+        detail: { type: string, description: The same text as `error.message`. }
+        code:
+          type: string
+          description: The same value as `error.code`. Stable; match on this, not on the text.
+        request_id: { type: string }
+        error:
+          description: The native error object, repeated so one parser reads both shapes.
+          $ref: "#/components/schemas/ErrorBody"
+  headers:
+    RateLimit:
+      description: |
+        Quota state for the account: `limit=<qps>, remaining=<whole requests>,
+        reset=<seconds until full>`. Present on every `/v1/` response that resolved a key.
+        The header name is from the IETF draft draft-ietf-httpapi-ratelimit-headers.
+      schema: { type: string, example: "limit=20, remaining=19, reset=1" }
+    RateLimitPolicy:
+      description: |
+        Statement of the rule itself, independent of the moment. Present on every `/v1/`
+        response, including a 401, where it quotes the rate a new account starts on. The
+        header name is from the IETF draft draft-ietf-httpapi-ratelimit-headers.
+      schema: { type: string, example: '"per-second"; q=20; w=1' }
+    RetryAfter:
+      description: Whole seconds to wait before retrying. Sent with 429 and 503.
+      schema: { type: integer, example: 1 }
+  responses:
+    Unauthorized:
+      description: Missing or invalid key. Free.
+      headers:
+        RateLimit-Policy: { $ref: "#/components/headers/RateLimitPolicy" }
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } }
+    PaymentRequired:
+      description: Balance is zero. Buy a pack. Free.
+      headers:
+        RateLimit: { $ref: "#/components/headers/RateLimit" }
+        RateLimit-Policy: { $ref: "#/components/headers/RateLimitPolicy" }
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } }
+    NotFound:
+      description: No such account or post, or Instagram does not show it to a logged-out visitor (see `reason`). Free.
+      headers:
+        RateLimit: { $ref: "#/components/headers/RateLimit" }
+        RateLimit-Policy: { $ref: "#/components/headers/RateLimitPolicy" }
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } }
+    BadRequest:
+      description: "The request itself is wrong: a bad parameter, cursor or body. Free."
+      headers:
+        RateLimit: { $ref: "#/components/headers/RateLimit" }
+        RateLimit-Policy: { $ref: "#/components/headers/RateLimitPolicy" }
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } }
+    TooMany:
+      description: Per-account rate limit (`rate_limited`), or the hourly share of reads of Instagram is used (`capacity_share`). Free. Retry after `Retry-After` seconds.
+      headers:
+        RateLimit: { $ref: "#/components/headers/RateLimit" }
+        RateLimit-Policy: { $ref: "#/components/headers/RateLimitPolicy" }
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } }
+    Upstream:
+      description: Upstream failure, or all our readers are busy. Free. Retry after `Retry-After` seconds.
+      headers:
+        RateLimit: { $ref: "#/components/headers/RateLimit" }
+        RateLimit-Policy: { $ref: "#/components/headers/RateLimitPolicy" }
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } }
+    ServerError:
+      description: A fault on our side. Free. Quote `request_id` if it persists.
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/Error" } }
+        application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } }
+tags:
+  - { name: users, description: "Profiles and the posts of an account." }
+  - { name: posts, description: "Posts and reels by shortcode or address, and the comments of a post (beta)." }
+  - { name: account, description: Your key and balance. }
+  - { name: billing, description: Credit packs and checkout. }
+paths:
+  /v1/me:
+    get:
+      operationId: getMe
+      tags: [account]
+      summary: Key, balance and rate limit
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  customer_id: { type: string }
+                  key_prefix: { type: string }
+                  balance: { type: number }
+                  rate_limit_qps: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+  /v1/billing/packs:
+    get:
+      operationId: listPacks
+      tags: [billing]
+      summary: Credit packs on sale
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string, example: starter }
+                        usd: { type: integer, example: 10 }
+                        credits: { type: integer, example: 80000 }
+                        buyable: { type: boolean }
+                        approval_required:
+                          type: boolean
+                          description: |
+                            The pack needs a short check of the account first (today the scale pack). Write to
+                            hello@igdataapi.com with your company and what you use the data for. Smaller packs need no check.
+                  rate_limits:
+                    description: |
+                      Requests per second by the total paid over the account's life. The limit only goes up.
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        paid_usd: { type: integer, example: 10 }
+                        requests_per_second: { type: integer, example: 20 }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+  /v1/billing/checkout:
+    post:
+      operationId: createCheckout
+      tags: [billing]
+      summary: Buy a credit pack
+      description: |
+        Returns a Stripe Checkout URL. Open it in a browser; after payment the credits land in the wallet of the
+        key's account within seconds. The rate limit follows the total paid over the account's life and only
+        goes up (see `rate_limits` on `/v1/billing/packs`). Credits never expire. Only the account owner
+        buys: a key that a team member made gets `403 owner_only`. A pack with `approval_required` (today the
+        scale pack) gets `403 approval_required` until the account is approved: write to hello@igdataapi.com
+        with your company and what you use the data for.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pack]
+              properties:
+                pack: { type: string, enum: [starter, builder, growth, scale] }
+      responses:
+        "200":
+          description: Checkout URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url: { type: string, format: uri }
+                  pack: { type: string }
+                  usd: { type: integer }
+                  credits: { type: integer }
+                  request_id: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest", description: Unknown pack. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: "A team member made this key, and only the account owner buys (`owner_only`); or the pack needs an approved account (`approval_required`).", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "503":
+          description: Card checkout not open yet.
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Error" } }
+            application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } }
+  /v1/users/batch:
+    post:
+      operationId: getUsers
+      tags: [users]
+      summary: Profiles by username, batch
+      description: |
+        Up to 100 profiles in one call, by username. 20 credits per profile found; accounts that do not exist
+        or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates are
+        folded, with no regard to case and to a leading `@`. Results in input order.
+        Also `GET /v1/users/batch?usernames=natgeo,nasa`.
+        When the balance covers only part of the list, the tail comes back as `no_credits` and is not fetched.
+      parameters:
+        - { $ref: "#/components/parameters/fresh" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usernames]
+              properties:
+                usernames: { type: array, minItems: 1, maxItems: 100, items: { type: string }, example: [natgeo, nasa] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/UserBatch" } }
+        "400": { $ref: "#/components/responses/BadRequest", description: Bad list. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "503": { $ref: "#/components/responses/Upstream" }
+  /v1/users/posts/batch:
+    post:
+      operationId: getUsersPosts
+      tags: [users]
+      summary: Newest posts of many accounts, batch
+      description: |
+        The first page (up to 12 posts, newest first) of up to 20 accounts in one call, by username, with the
+        fields of a post in a list of posts. 20 credits per account page; an account with no posts is an entry
+        with an empty `posts` list and costs nothing. A private account, or one that could not be read, is in
+        `errors` and costs nothing. Duplicates are folded. Results in input order.
+        The `next_cursor` of an entry continues that list on `/v1/users/{username}/posts`.
+        Also `GET /v1/users/posts/batch?usernames=natgeo,nasa`.
+        When the balance covers only part of the list, the tail comes back as `no_credits` and is not fetched.
+      parameters:
+        - { $ref: "#/components/parameters/fresh" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usernames]
+              properties:
+                usernames: { type: array, minItems: 1, maxItems: 20, items: { type: string }, example: [natgeo, nasa] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/UserPostsBatch" } }
+        "400": { $ref: "#/components/responses/BadRequest", description: Bad list. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "503": { $ref: "#/components/responses/Upstream" }
+  /v1/users/{username}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Profile by username
+      description: |
+        20 credits. A private account comes back with `is_private: true`. The account whose username is `batch`
+        is at `/v1/users/@batch`.
+      parameters:
+        - { $ref: "#/components/parameters/username" }
+        - { $ref: "#/components/parameters/fresh" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/UserResponse" } }
+        "400": { $ref: "#/components/responses/BadRequest", description: Not a username. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "503": { $ref: "#/components/responses/Upstream" }
+  /v1/users/{username}/posts:
+    get:
+      operationId: getUserPosts
+      tags: [users]
+      summary: Posts of an account
+      description: |
+        The posts of an account, newest first: up to 12 a page. 20 credits per page, free when the page is
+        empty. Send `next_cursor` back as `cursor` for the next page. The posts have the fields of a post in a
+        list of posts (see `Post`): read a post by its shortcode for its time, likes, comments count, location
+        and tagged accounts. A private account is a `404` with reason `private`, free.
+      parameters:
+        - { $ref: "#/components/parameters/username" }
+        - { $ref: "#/components/parameters/cursor" }
+        - { $ref: "#/components/parameters/fresh" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/PostPage" } }
+        "400": { $ref: "#/components/responses/BadRequest", description: Not a username, or a bad cursor. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "503": { $ref: "#/components/responses/Upstream" }
+  /v1/posts/batch:
+    post:
+      operationId: getPosts
+      tags: [posts]
+      summary: Posts by shortcode or address, batch
+      description: |
+        Up to 100 posts or reels in one call, by shortcode or address, with the fields of a single post.
+        20 credits per post found; posts that do not exist or that Instagram does not show are listed in
+        `errors` with a reason and cost nothing. Duplicates are folded (an address and its shortcode are one
+        input). Results in input order.
+        Also `GET /v1/posts/batch?shortcodes=DBx1a2B3c4D,DCy5e6F7g8H`.
+        When the balance covers only part of the list, the tail comes back as `no_credits` and is not fetched.
+      parameters:
+        - { $ref: "#/components/parameters/fresh" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shortcodes]
+              properties:
+                shortcodes:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items: { type: string }
+                  description: Shortcodes or the addresses of posts or reels.
+                  example: [DBx1a2B3c4D, "https://www.instagram.com/reel/DCy5e6F7g8H/"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/PostBatch" } }
+        "400": { $ref: "#/components/responses/BadRequest", description: Bad list. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "503": { $ref: "#/components/responses/Upstream" }
+  /v1/posts/{shortcode}:
+    get:
+      operationId: getPost
+      tags: [posts]
+      summary: Post or reel by shortcode or address
+      description: |
+        20 credits. All the fields that the logged-out post page shows (see `Post`). A reel is a post with
+        `product_type: clips`. A post whose shortcode is `batch` is readable by its address, or through
+        `/v1/posts/batch`.
+      parameters:
+        - { $ref: "#/components/parameters/shortcode" }
+        - { $ref: "#/components/parameters/fresh" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/PostResponse" } }
+        "400": { $ref: "#/components/responses/BadRequest", description: Not a shortcode or the address of a post. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "503": { $ref: "#/components/responses/Upstream" }
+  /v1/posts/{shortcode}/comments:
+    get:
+      operationId: getPostComments
+      tags: [posts]
+      summary: Comments of a post (beta)
+      description: |
+        Beta. The 9-12 newest comments that the logged-out post page holds, with no next page. 20 credits, free
+        when the post has no comments. This endpoint is not on the status page while it is beta.
+      x-beta: true
+      parameters:
+        - { $ref: "#/components/parameters/shortcode" }
+        - { $ref: "#/components/parameters/fresh" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/CommentPage" } }
+        "400": { $ref: "#/components/responses/BadRequest", description: Not a shortcode or the address of a post. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PaymentRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "503": { $ref: "#/components/responses/Upstream" }
