@@ -23,8 +23,8 @@ class UserPostsBatch:
     Attributes:
         errors (list[BatchError]): Inputs that returned nothing, with the reason. Never charged.
         items (int): Objects returned. In the posts batch of accounts: posts returned, for all accounts together.
-        credits_charged (float): 8 for each profile, post or account page found (4 from cache, 16 with `fresh=true`
-            over a cached copy); an account with no posts is free.
+        credits_charged (float): 8 for each profile, post or account page found (4 from cache, 16 with `fresh=true` over
+            a cached copy); an account with no posts is free.
         balance_remaining (float):
         cache (BatchMetaCache): The mode of the found inputs when they all agree, else `mixed`.
         cache_hits (int): Inputs served from cache

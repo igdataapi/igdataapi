@@ -21,8 +21,8 @@ class PostResponse:
     """
     Attributes:
         items (int): Objects returned.
-        credits_charged (float): 8 for a read of Instagram, 4 from cache, 16 with `fresh=true` over a cached copy, 0
-            for an empty page. Example: 8.
+        credits_charged (float): 8 for a read of Instagram, 4 from cache, 16 with `fresh=true` over a cached copy, 0 for
+            an empty page. Example: 8.
         balance_remaining (float):  Example: 79992.
         cache (MetaCache): `miss`: read from Instagram, normal price. `hit`: from cache, half price. `bypass`:
             `fresh=true` skipped a cached copy, 2x.

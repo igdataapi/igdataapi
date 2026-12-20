@@ -23,6 +23,8 @@ info:
     Batch reads: `/v1/users/batch` and `/v1/posts/batch` take up to 100 usernames or posts per call.
     `/v1/users/posts/batch` gives the newest posts of up to 20 accounts per call.
     MCP: the same data is served to agents at `https://api.igdataapi.com/mcp` (Streamable HTTP, same key).
+    Feedback: `POST /v1/feedback` files a bug, an idea or a missing capability, and `GET /v1/feedback`
+    gives the status and the note of the team. Free, never charged; 10 requests a minute.
     Docs for agents: `https://igdataapi.com/llms.txt`.
 
     ## Versioning and deprecation
@@ -369,6 +371,41 @@ components:
           required: [data]
           properties:
             data: { type: array, items: { $ref: "#/components/schemas/UserPosts" }, description: "One entry for each account that was read, in input order." }
+    FeedbackInput:
+      type: object
+      required: [kind, message]
+      description: A report. Other fields in the body are ignored.
+      properties:
+        kind:
+          type: string
+          enum: [bug, idea, missing_capability]
+          description: "`bug`: a call failed or gave wrong data. `idea`: a change. `missing_capability`: data or an endpoint you need that is not there."
+        message: { type: string, minLength: 1, maxLength: 4000, description: "What happened and what you expected. Trimmed; 1 to 4000 characters." }
+        endpoint: { type: string, maxLength: 200, description: "Optional. What you called, for example `GET /v1/users/{username}/posts` or an MCP tool name.", example: "GET /v1/users/{username}/posts" }
+        request_id: { type: string, maxLength: 100, description: "Optional. The `request_id` of the call that failed." }
+    Feedback:
+      type: object
+      required: [id, kind, status, message, endpoint, request_id, note, created_at, updated_at]
+      properties:
+        id: { type: string, example: fb_3f9a0c1d2e4b5a67 }
+        kind: { type: string, enum: [bug, idea, missing_capability] }
+        status:
+          type: string
+          enum: [new, triaged, shipped, declined]
+          description: "`new`: not read yet. `triaged`: read, and on the list. `shipped`: fixed or built. `declined`: not planned; `note` says why."
+        message: { type: string }
+        endpoint: { type: [string, "null"] }
+        request_id: { type: [string, "null"], description: The `request_id` of the call the report is about. }
+        note: { type: [string, "null"], description: The note of the team, when there is one. }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    FeedbackList:
+      type: object
+      required: [data, request_id]
+      properties:
+        data: { type: array, items: { $ref: "#/components/schemas/Feedback" }, description: "The reports of the account (all its keys), newest first." }
+        next_cursor: { type: string, description: "Send it back as `cursor` for the next page. Not there on the last page." }
+        request_id: { type: string, format: uuid }
     NotFoundReason:
       type: string
       enum: [nonexistent, private, unavailable, opted_out]
@@ -507,6 +544,7 @@ tags:
   - { name: posts, description: "Posts and reels by shortcode or address, and the comments of a post (beta)." }
   - { name: account, description: Your key and balance. }
   - { name: billing, description: Credit packs and checkout. }
+  - { name: feedback, description: "Report a bug, an idea or a missing capability, and follow its status. Free, never charged; 10 requests a minute." }
 paths:
   /v1/me:
     get:
@@ -816,3 +854,98 @@ paths:
         "429": { $ref: "#/components/responses/TooMany" }
         "500": { $ref: "#/components/responses/ServerError" }
         "503": { $ref: "#/components/responses/Upstream" }
+  /v1/feedback:
+    post:
+      operationId: sendFeedback
+      tags: [feedback]
+      summary: Send a report
+      description: |
+        Report a bug, an idea or a missing capability to the team. Send one report per problem, with the
+        `request_id` of the call that failed. **Free, never charged**, also at a zero balance. 10 requests a
+        minute per account for the three feedback operations together, and at most 50 new reports per
+        account per UTC day; above either, `429` with the code `rate_limited`. MCP tool: `send_feedback`.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: "#/components/schemas/FeedbackInput" } }
+      responses:
+        "201":
+          description: Stored. Keep the `id` to check the status later.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, request_id]
+                properties:
+                  data:
+                    type: object
+                    required: [id, kind, status, created_at]
+                    properties:
+                      id: { type: string, example: fb_3f9a0c1d2e4b5a67 }
+                      kind: { type: string, enum: [bug, idea, missing_capability] }
+                      status: { type: string, enum: [new] }
+                      created_at: { type: string, format: date-time }
+                  request_id: { type: string, format: uuid }
+        "400": { $ref: "#/components/responses/BadRequest", description: "A bad `kind`, an empty or too long `message`, or a too long `endpoint` or `request_id`. Free." }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooMany", description: "More than 10 feedback requests in a minute, or more than 50 reports in a UTC day (`rate_limited`). Free. Retry after `Retry-After` seconds." }
+        "500": { $ref: "#/components/responses/ServerError" }
+    get:
+      operationId: listFeedback
+      tags: [feedback]
+      summary: List your reports
+      description: |
+        The reports of the account, from all its keys, newest first, with the status and the note of the
+        team. Also the way to find a lost `id`. **Free, never charged**; 10 requests a minute together with
+        the other feedback operations. MCP tool: `list_feedback`.
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [new, triaged, shipped, declined] }
+          description: Only the reports with this status.
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string }
+          description: "`next_cursor` of the previous page: the `id` of its last report."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/FeedbackList" } }
+        "400": { $ref: "#/components/responses/BadRequest", description: "A bad `status` or `limit`, or an unknown `cursor`. Free." }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooMany", description: "More than 10 feedback requests in a minute (`rate_limited`). Free." }
+        "500": { $ref: "#/components/responses/ServerError" }
+  /v1/feedback/{id}:
+    get:
+      operationId: getFeedback
+      tags: [feedback]
+      summary: Status of one report
+      description: |
+        One report of the account: its status (`new`, `triaged`, `shipped`, `declined`) and the note of the
+        team. **Free, never charged**; 10 requests a minute together with the other feedback operations. MCP
+        tool: `get_feedback_status`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, example: fb_3f9a0c1d2e4b5a67 }
+          description: The `id` that `POST /v1/feedback` gave.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, request_id]
+                properties:
+                  data: { $ref: "#/components/schemas/Feedback" }
+                  request_id: { type: string, format: uuid }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound", description: "No report with this id on your account. Free." }
+        "429": { $ref: "#/components/responses/TooMany", description: "More than 10 feedback requests in a minute (`rate_limited`). Free." }
+        "500": { $ref: "#/components/responses/ServerError" }

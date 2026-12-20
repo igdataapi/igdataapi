@@ -315,6 +315,61 @@ export type UserPostsBatch = BatchMeta & {
 };
 
 /**
+ * A report. Other fields in the body are ignored.
+ */
+export type FeedbackInput = {
+    /**
+     * `bug`: a call failed or gave wrong data. `idea`: a change. `missing_capability`: data or an endpoint you need that is not there.
+     */
+    kind: 'bug' | 'idea' | 'missing_capability';
+    /**
+     * What happened and what you expected. Trimmed; 1 to 4000 characters.
+     */
+    message: string;
+    /**
+     * Optional. What you called, for example `GET /v1/users/{username}/posts` or an MCP tool name.
+     */
+    endpoint?: string;
+    /**
+     * Optional. The `request_id` of the call that failed.
+     */
+    request_id?: string;
+};
+
+export type Feedback = {
+    id: string;
+    kind: 'bug' | 'idea' | 'missing_capability';
+    /**
+     * `new`: not read yet. `triaged`: read, and on the list. `shipped`: fixed or built. `declined`: not planned; `note` says why.
+     */
+    status: 'new' | 'triaged' | 'shipped' | 'declined';
+    message: string;
+    endpoint: string | null;
+    /**
+     * The `request_id` of the call the report is about.
+     */
+    request_id: string | null;
+    /**
+     * The note of the team
+     */
+    note: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
+export type FeedbackList = {
+    /**
+     * The reports of the account (all its keys), newest first.
+     */
+    data: Array<Feedback>;
+    /**
+     * Send it back as `cursor` for the next page. Not there on the last page.
+     */
+    next_cursor?: string;
+    request_id: string;
+};
+
+/**
  * On each `not_found`, and only there: why the object is not there. `nonexistent`: no such account or
  * post, or it was deleted or removed; Instagram does not tell those apart. `private`: the posts of a
  * private account (its profile comes back with `is_private: true`). `unavailable`: Instagram does not
@@ -986,3 +1041,140 @@ export type GetPostCommentsResponses = {
 };
 
 export type GetPostCommentsResponse = GetPostCommentsResponses[keyof GetPostCommentsResponses];
+
+export type ListFeedbackData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only the reports with this status.
+         */
+        status?: 'new' | 'triaged' | 'shipped' | 'declined';
+        limit?: number;
+        /**
+         * `next_cursor` of the previous page: the `id` of its last report.
+         */
+        cursor?: string;
+    };
+    url: '/v1/feedback';
+};
+
+export type ListFeedbackErrors = {
+    /**
+     * The request itself is wrong: a bad parameter, cursor or body. Free.
+     */
+    400: Error;
+    /**
+     * Missing or invalid key. Free.
+     */
+    401: Error;
+    /**
+     * Per-account rate limit (`rate_limited`), or the hourly share of reads of Instagram is used (`capacity_share`). Free. Retry after `Retry-After` seconds.
+     */
+    429: Error;
+    /**
+     * A fault on our side. Free. Quote `request_id` if it persists.
+     */
+    500: Error;
+};
+
+export type ListFeedbackError = ListFeedbackErrors[keyof ListFeedbackErrors];
+
+export type ListFeedbackResponses = {
+    /**
+     * OK
+     */
+    200: FeedbackList;
+};
+
+export type ListFeedbackResponse = ListFeedbackResponses[keyof ListFeedbackResponses];
+
+export type SendFeedbackData = {
+    body: FeedbackInput;
+    path?: never;
+    query?: never;
+    url: '/v1/feedback';
+};
+
+export type SendFeedbackErrors = {
+    /**
+     * The request itself is wrong: a bad parameter, cursor or body. Free.
+     */
+    400: Error;
+    /**
+     * Missing or invalid key. Free.
+     */
+    401: Error;
+    /**
+     * Per-account rate limit (`rate_limited`), or the hourly share of reads of Instagram is used (`capacity_share`). Free. Retry after `Retry-After` seconds.
+     */
+    429: Error;
+    /**
+     * A fault on our side. Free. Quote `request_id` if it persists.
+     */
+    500: Error;
+};
+
+export type SendFeedbackError = SendFeedbackErrors[keyof SendFeedbackErrors];
+
+export type SendFeedbackResponses = {
+    /**
+     * Stored. Keep the `id` to check the status later.
+     */
+    201: {
+        data: {
+            id: string;
+            kind: 'bug' | 'idea' | 'missing_capability';
+            status: 'new';
+            created_at: string;
+        };
+        request_id: string;
+    };
+};
+
+export type SendFeedbackResponse = SendFeedbackResponses[keyof SendFeedbackResponses];
+
+export type GetFeedbackData = {
+    body?: never;
+    path: {
+        /**
+         * The `id` that `POST /v1/feedback` gave.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/v1/feedback/{id}';
+};
+
+export type GetFeedbackErrors = {
+    /**
+     * Missing or invalid key. Free.
+     */
+    401: Error;
+    /**
+     * No such account or post, or Instagram does not show it to a logged-out visitor (see `reason`). Free.
+     */
+    404: Error;
+    /**
+     * Per-account rate limit (`rate_limited`), or the hourly share of reads of Instagram is used (`capacity_share`). Free. Retry after `Retry-After` seconds.
+     */
+    429: Error;
+    /**
+     * A fault on our side. Free. Quote `request_id` if it persists.
+     */
+    500: Error;
+};
+
+export type GetFeedbackError = GetFeedbackErrors[keyof GetFeedbackErrors];
+
+export type GetFeedbackResponses = {
+    /**
+     * OK
+     */
+    200: {
+        data: Feedback;
+        request_id: string;
+    };
+};
+
+export type GetFeedbackResponse = GetFeedbackResponses[keyof GetFeedbackResponses];

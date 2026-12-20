@@ -97,8 +97,7 @@ def sync_detailed(
 ) -> Response[Error | UserBatch]:
     """Profiles by username, batch
 
-     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not
-    exist
+     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not exist
     or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates
     are
     folded, with no regard to case and to a leading `@`. Results in input order.
@@ -138,8 +137,7 @@ def sync(
 ) -> Error | UserBatch | None:
     """Profiles by username, batch
 
-     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not
-    exist
+     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not exist
     or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates
     are
     folded, with no regard to case and to a leading `@`. Results in input order.
@@ -174,8 +172,7 @@ async def asyncio_detailed(
 ) -> Response[Error | UserBatch]:
     """Profiles by username, batch
 
-     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not
-    exist
+     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not exist
     or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates
     are
     folded, with no regard to case and to a leading `@`. Results in input order.
@@ -213,8 +210,7 @@ async def asyncio(
 ) -> Error | UserBatch | None:
     """Profiles by username, batch
 
-     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not
-    exist
+     Up to 100 profiles in one call, by username. 8 credits per profile found; accounts that do not exist
     or that Instagram does not show are listed in `errors` with a reason and cost nothing. Duplicates
     are
     folded, with no regard to case and to a leading `@`. Results in input order.

@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { CreateCheckoutData, CreateCheckoutErrors, CreateCheckoutResponses, GetMeData, GetMeErrors, GetMeResponses, GetPostCommentsData, GetPostCommentsErrors, GetPostCommentsResponses, GetPostData, GetPostErrors, GetPostResponses, GetPostsData, GetPostsErrors, GetPostsResponses, GetUserData, GetUserErrors, GetUserPostsData, GetUserPostsErrors, GetUserPostsResponses, GetUserResponses, GetUsersData, GetUsersErrors, GetUsersPostsData, GetUsersPostsErrors, GetUsersPostsResponses, GetUsersResponses, ListPacksData, ListPacksErrors, ListPacksResponses } from './types.gen.js';
+import type { CreateCheckoutData, CreateCheckoutErrors, CreateCheckoutResponses, GetFeedbackData, GetFeedbackErrors, GetFeedbackResponses, GetMeData, GetMeErrors, GetMeResponses, GetPostCommentsData, GetPostCommentsErrors, GetPostCommentsResponses, GetPostData, GetPostErrors, GetPostResponses, GetPostsData, GetPostsErrors, GetPostsResponses, GetUserData, GetUserErrors, GetUserPostsData, GetUserPostsErrors, GetUserPostsResponses, GetUserResponses, GetUsersData, GetUsersErrors, GetUsersPostsData, GetUsersPostsErrors, GetUsersPostsResponses, GetUsersResponses, ListFeedbackData, ListFeedbackErrors, ListFeedbackResponses, ListPacksData, ListPacksErrors, ListPacksResponses, SendFeedbackData, SendFeedbackErrors, SendFeedbackResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -172,5 +172,52 @@ export const getPost = <ThrowOnError extends boolean = false>(options: Options<G
 export const getPostComments = <ThrowOnError extends boolean = false>(options: Options<GetPostCommentsData, ThrowOnError>): RequestResult<GetPostCommentsResponses, GetPostCommentsErrors, ThrowOnError> => (options.client ?? client).get<GetPostCommentsResponses, GetPostCommentsErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }, { scheme: 'bearer', type: 'http' }],
     url: '/v1/posts/{shortcode}/comments',
+    ...options
+});
+
+/**
+ * List your reports
+ *
+ * The reports of the account, from all its keys, newest first, with the status and the note of the
+ * team. Also the way to find a lost `id`. **Free, never charged**; 10 requests a minute together with
+ * the other feedback operations. MCP tool: `list_feedback`.
+ *
+ */
+export const listFeedback = <ThrowOnError extends boolean = false>(options?: Options<ListFeedbackData, ThrowOnError>): RequestResult<ListFeedbackResponses, ListFeedbackErrors, ThrowOnError> => (options?.client ?? client).get<ListFeedbackResponses, ListFeedbackErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }, { scheme: 'bearer', type: 'http' }],
+    url: '/v1/feedback',
+    ...options
+});
+
+/**
+ * Send a report
+ *
+ * Report a bug, an idea or a missing capability to the team. Send one report per problem, with the
+ * `request_id` of the call that failed. **Free, never charged**, also at a zero balance. 10 requests a
+ * minute per account for the three feedback operations together, and at most 50 new reports per
+ * account per UTC day; above either, `429` with the code `rate_limited`. MCP tool: `send_feedback`.
+ *
+ */
+export const sendFeedback = <ThrowOnError extends boolean = false>(options: Options<SendFeedbackData, ThrowOnError>): RequestResult<SendFeedbackResponses, SendFeedbackErrors, ThrowOnError> => (options.client ?? client).post<SendFeedbackResponses, SendFeedbackErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }, { scheme: 'bearer', type: 'http' }],
+    url: '/v1/feedback',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Status of one report
+ *
+ * One report of the account: its status (`new`, `triaged`, `shipped`, `declined`) and the note of the
+ * team. **Free, never charged**; 10 requests a minute together with the other feedback operations. MCP
+ * tool: `get_feedback_status`.
+ *
+ */
+export const getFeedback = <ThrowOnError extends boolean = false>(options: Options<GetFeedbackData, ThrowOnError>): RequestResult<GetFeedbackResponses, GetFeedbackErrors, ThrowOnError> => (options.client ?? client).get<GetFeedbackResponses, GetFeedbackErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }, { scheme: 'bearer', type: 'http' }],
+    url: '/v1/feedback/{id}',
     ...options
 });
